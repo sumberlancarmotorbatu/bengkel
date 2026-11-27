@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stok Sparepart - Admin Sumber Lancar</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/stok.css" />
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js?v=20261117"></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/include.js" defer></script>
+  <script src="js/datatable.js" defer></script>
+  <script src="js/dialog.js" defer></script>
+  <script src="js/actions.js" defer></script>
+  <script src="js/stok.js" defer></script>
+  <script src="js/stok-form.js" defer></script>
+</head>
+<body data-auth="admin" class="page-dark" data-page="stok">
+
+  <div data-include="header"></div>
+
+  <main>
+    <div class="container page-section">
+
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">Stok Sparepart</h1>
+          <p class="page-subtitle">Kelola barang dan riwayat keluar-masuk stok</p>
+        </div>
+        <button id="btn-add-product" class="btn btn--primary" type="button">
+          <img src="assets/icons/plus.svg" alt="" width="16" height="16" />
+          <span>Tambah Barang</span>
+        </button>
+      </div>
+
+      <div class="segmented stok-tabs" role="tablist" aria-label="Tampilan stok">
+        <button class="segmented__btn stok-tab is-active" id="stok-list-tab" type="button"
+                role="tab" aria-selected="true" aria-controls="stok-list-panel" tabindex="0">Daftar Stok</button>
+        <button class="segmented__btn stok-tab" id="stok-card-tab" type="button"
+                role="tab" aria-selected="false" aria-controls="stok-card-panel" tabindex="-1">Kartu Stok</button>
+      </div>
+
+      <section class="stok-tab-panel" id="stok-list-panel" role="tabpanel"
+               aria-labelledby="stok-list-tab" tabindex="0">
+        <div class="toolbar" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem">
+          <label class="sr-only" for="stok-search">Cari barang</label>
+          <input id="stok-search" class="search-input" type="search" placeholder="Cari barang..." autocomplete="off" />
+          <span id="stok-count" style="font-size:.8rem;color:var(--text-muted,#94a3b8)"></span>
+        </div>
+
+        <div class="table-card table-card--dark">
+          <table class="data-table data-table--stack" id="stok-table">
+            <caption class="sr-only">Daftar stok sparepart</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-sort="product_id">ID</th>
+                <th scope="col" data-sort="kode_barang">Kode Barang</th>
+                <th scope="col" data-sort="nama_barang">Nama Barang</th>
+                <th scope="col" data-sort="jenis_barang">Kategori</th>
+                <th scope="col" data-sort="harga_jual">Harga</th>
+                <th scope="col" data-sort="tersedia">Stok</th>
+                <th scope="col" class="data-table__actions">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="data-table__empty">
+                <td colspan="7">Memuat data...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="kartu-section stok-tab-panel" id="stok-card-panel" role="tabpanel"
+               aria-labelledby="stok-card-tab" tabindex="0" hidden>
+        <div class="dashboard__head">
+          <h2 class="page-title" id="kartu-title">Kartu Stok</h2>
+          <p class="page-subtitle">Riwayat keluar-masuk per barang</p>
+        </div>
+
+        <form id="kartu-stok-form" class="toolbar">
+          <label class="sr-only" for="kartu-product-search">Cari barang berdasarkan kode atau nama</label>
+          <input class="search-input" id="kartu-product-search" type="search"
+                 placeholder="Cari kode atau nama barang..." autocomplete="off" />
+          <label class="sr-only" for="kartu-product-id">Pilih barang</label>
+          <select class="search-input" id="kartu-product-id" required>
+            <option value="">Memuat daftar barang...</option>
+          </select>
+          <button class="btn btn--primary btn--sm" type="submit">Tampilkan</button>
+        </form>
+
+        <div class="table-card table-card--dark">
+          <table class="data-table data-table--stack" id="kartu-table">
+            <caption class="sr-only">Kartu stok barang</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tanggal</th>
+                <th scope="col">No Faktur</th>
+                <th scope="col">Tipe</th>
+                <th scope="col">Stok Awal</th>
+                <th scope="col">Perubahan</th>
+                <th scope="col">Stok Akhir</th>
+                <th scope="col">Catatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="7" class="data-table__empty-cell">Pilih barang untuk melihat riwayat stok.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <div class="product-form-backdrop form-backdrop" id="product-form-modal" role="dialog" aria-modal="true"
+       aria-labelledby="form-title" hidden>
+    <div class="product-form-modal form-modal">
+      <button class="product-form-close" id="product-form-close" type="button" aria-label="Tutup">&times;</button>
+      <form class="form-card" id="stok-form" novalidate>
+        <header class="form-card__head">
+          <h2 class="form-card__title" id="form-title">Tambah Barang</h2>
+          <p class="form-card__subtitle">Lengkapi data barang di bawah ini.</p>
+        </header>
+
+        <div class="form-field" id="kode-wrap">
+          <label class="form-field__label" for="kode_barang">Kode Barang <span class="form-optional">(opsional)</span></label>
+          <input class="form-input" id="kode_barang" name="kode_barang" type="text"
+                 placeholder="Kosongkan untuk kode otomatis, contoh BRG-00031" autocomplete="off" style="text-transform:uppercase" />
+          <p class="form-field__hint">Kode otomatis dibuat dari ID barang. Anda juga boleh mengisi kode sendiri. Kode tidak bisa diubah setelah disimpan.</p>
+          <p class="form-field__error" id="kode_barang-error" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label class="form-field__label" for="nama_barang">Nama Barang</label>
+          <input class="form-input" id="nama_barang" name="nama_barang" type="text"
+                 placeholder="Contoh: Oli Mesin Yamalube 1L" autocomplete="off" />
+          <p class="form-field__error" id="nama_barang-error" hidden></p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-field__label" for="kategori-select">Kategori</label>
+            <input class="form-input" id="kategori-select" type="text" maxlength="30"
+                   placeholder="Contoh: Oli atau Aksesoris" autocomplete="off" />
+            <p class="form-field__error" id="jenis_barang-error" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label class="form-field__label" for="merk">Merk <span class="form-optional">(opsional)</span></label>
+            <input class="form-input" id="merk" name="merk" type="text"
+                   placeholder="Contoh: Yamalube" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-field__label" for="gambar">Gambar Barang <span class="form-optional">(opsional)</span></label>
+          <div class="product-image-picker">
+            <input class="form-input product-image-input" id="gambar" name="gambar" type="file"
+                   accept="image/jpeg,image/png,image/webp" />
+            <button class="btn btn--ghost btn--sm" id="gambar-camera-button" type="button">Ambil Foto dengan Kamera</button>
+          </div>
+          <input id="gambar-kamera" type="file" accept="image/*" capture="environment" hidden />
+          <p class="form-field__hint">Pilih JPG, PNG, atau WebP. Hasil crop disimpan sebagai JPG, maksimal 2 MB.</p>
+          <div class="product-image-cropper" id="gambar-cropper" hidden>
+            <p class="form-field__hint" id="gambar-crop-instructions">Geser foto untuk memilih bagian yang ingin ditampilkan.</p>
+            <canvas id="gambar-crop-canvas" width="320" height="320" tabindex="0"
+                    role="img" aria-label="Area crop gambar persegi"></canvas>
+            <label class="form-field__label" for="gambar-crop-zoom">Perbesar gambar</label>
+            <input id="gambar-crop-zoom" type="range" min="1" max="4" step="0.05" value="1" />
+            <div class="product-image-cropper__actions">
+              <button class="btn btn--ghost btn--sm" id="gambar-crop-cancel" type="button">Batal</button>
+              <button class="btn btn--primary btn--sm" id="gambar-crop-confirm" type="button">Gunakan Crop</button>
+            </div>
+          </div>
+          <div class="product-image-preview" id="gambar-preview" hidden>
+            <img id="gambar-preview-image" alt="Pratinjau gambar barang" />
+          </div>
+          <button class="btn btn--danger btn--sm" id="gambar-remove-button" type="button" hidden>Hapus Gambar</button>
+          <p class="form-field__hint" id="gambar-remove-status" hidden>Gambar akan dihapus setelah perubahan disimpan.</p>
+          <p class="form-field__error" id="gambar-error" hidden></p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-field__label" for="harga_jual_default">Harga Jual (Rp)</label>
+            <input class="form-input" id="harga_jual_default" name="harga_jual_default"
+                   type="number" min="0" step="1" inputmode="numeric" placeholder="Contoh: 55000" />
+            <p class="form-field__error" id="harga_jual_default-error" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label class="form-field__label" for="stok_minimal">Stok Minimal</label>
+            <input class="form-input" id="stok_minimal" name="stok_minimal"
+                   type="number" min="0" step="1" inputmode="numeric" value="5" />
+            <p class="form-field__hint">Ditandai perlu perhatian jika stok di bawah angka ini.</p>
+          </div>
+        </div>
+
+        <p class="form-note">Form ini hanya mendaftarkan data barang. Catat jumlah stok dan harga beli aktual melalui menu Transaksi &gt; Barang Masuk.</p>
+
+        <p id="stok-info" class="stock-info" hidden></p>
+
+        <p class="form-status" id="form-status" role="status" hidden></p>
+
+        <div class="form-actions form-actions--sticky">
+          <button class="btn btn--ghost" type="button" id="product-form-cancel">Batal</button>
+          <button class="btn btn--primary" type="submit" id="form-submit">Simpan Barang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div data-include="footer"></div>
+
+</body>
+</html>

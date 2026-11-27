@@ -1,0 +1,77 @@
+# Konfigurasi lokal (dapat berisi kredensial DB — jangan di-commit)
+/config.local.php
+config.local/
+
+# Dependency Python (jika ada)
+.venv/
+
+# Agent & IDE config
+.agent/
+.agents/
+.claude/
+.config/
+skills-lock.json
+
+# Environment variables (berisi API key, secret, dll)
+.env
+.env.*
+.env.local
+.env.*.local
+
+# PHP dependencies
+/vendor/
+
+# Node dependencies (jika ada tooling JS)
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Upload & storage (file yang diupload user)
+/uploads/
+/public/uploads/
+/storage/
+/tmp/
+
+# Konfigurasi runtime API (dibuat saat aplikasi dijalankan)
+/api/config.json
+
+# Dump database lokal — dapat berisi data sensitif
+*.sql
+# SQL source and versioned migrations are maintained in the repository.
+!/sql/bengkel.sql
+!/sql/migrations/*.sql
+*.sqlite
+*.sqlite3
+*.db
+
+# IDE & editor
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.code-workspace
+
+# Backup & temp
+*.bak
+*.tmp
+*.swp
+*~
+*.orig
+
+# PHP session & cache
+/cache/
+/sessions/
+*.cache
+
+# Cache & log
+*.log
+/logs/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Vercel
+.vercel/
+!/.env.example

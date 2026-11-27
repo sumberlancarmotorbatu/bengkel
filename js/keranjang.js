@@ -1,0 +1,225 @@
+(function () {
+  "use strict";
+
+  var WA_NUMBER = (window.SL_CONFIG && window.SL_CONFIG.WA_NUMBER) || "62895326202002";
+  var ORDER_KEY = "sl_last_order_v1";
+
+  var itemsContainer = document.getElementById("cart-items");
+  var subtotalEl     = document.getElementById("cart-subtotal");
+  var totalEl        = document.getElementById("cart-total");
+  var countLabel     = document.getElementById("cart-count-label");
+  var checkoutBtn    = document.getElementById("btn-checkout");
+  var checkoutError  = document.getElementById("checkout-error");
+  var emptyState     = document.getElementById("cart-empty");
+  var cartWrap       = document.getElementById("cart-wrap");
+  if (!itemsContainer) return;
+  if (!window.SLCart) { console.error("[keranjang.js] cart.js belum dimuat"); return; }
+
+  var stockInfo = {};
+
+  function money(n) {
+    return "Rp " + Math.round(n).toLocaleString("id-ID");
+  }
+
+  function escHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  var STOCK_LABEL = {
+    "Tersedia": ["stock--ready", "Stok Tersedia"],
+    "Menipis":  ["stock--low",   "Stok Menipis"],
+    "Habis":    ["stock--empty", "Stok Habis"]
+  };
+
+  function stockBadge(id) {
+    var info = stockInfo[id];
+    if (!info) return "";
+    var pair = STOCK_LABEL[info.status] || STOCK_LABEL.Tersedia;
+    return '<span class="stock ' + pair[0] + ' cart2-item__stock">' + pair[1] + "</span>";
+  }
+
+  function render() {
+    var items = SLCart.getItems();
+    var sub   = SLCart.total();
+    var tot   = sub;
+
+    if (countLabel) countLabel.textContent = SLCart.count() + " barang";
+
+    if (items.length === 0) {
+      if (emptyState) emptyState.hidden = false;
+      if (cartWrap)   cartWrap.hidden   = true;
+      return;
+    }
+    if (emptyState) emptyState.hidden = true;
+    if (cartWrap)   cartWrap.hidden   = false;
+
+    itemsContainer.innerHTML = items.map(function (item) {
+      var info = stockInfo[item.product_id];
+      var atMax = info && item.qty >= info.tersedia;
+      return (
+        '<article class="cart2-item" data-id="' + item.product_id + '">' +
+          '<a class="cart2-item__thumb" href="produk.html?id=' + item.product_id + '" aria-label="Lihat ' + escHtml(item.nama_barang) + '">' +
+            '<span class="cart2-item__tag">' + escHtml(item.jenis_barang) + '</span>' +
+            '<img src="assets/icons/package-gray.svg" alt="" width="36" height="36" />' +
+          '</a>' +
+          '<div class="cart2-item__info">' +
+            '<h3 class="cart2-item__name">' + escHtml(item.nama_barang) + '</h3>' +
+            '<p class="cart2-item__price">' + money(item.harga_jual) + '</p>' +
+            stockBadge(item.product_id) +
+          '</div>' +
+          '<div class="cart2-qty" role="group" aria-label="Jumlah ' + escHtml(item.nama_barang) + '">' +
+            '<button type="button" class="cart2-qty__btn" data-action="dec" aria-label="Kurangi">&minus;</button>' +
+            '<output class="cart2-qty__value">' + item.qty + '</output>' +
+            '<button type="button" class="cart2-qty__btn" data-action="inc" aria-label="Tambah"' + (atMax ? " disabled" : "") + '>+</button>' +
+          '</div>' +
+          '<p class="cart2-item__total">' + money(item.qty * item.harga_jual) + '</p>' +
+          '<button type="button" class="cart2-item__remove" data-action="remove" aria-label="Hapus ' + escHtml(item.nama_barang) + '">' +
+            '<img src="assets/icons/trash-gray.svg" alt="" width="20" height="20" />' +
+          '</button>' +
+        '</article>'
+      );
+    }).join("");
+
+    if (subtotalEl) subtotalEl.textContent = money(sub);
+    if (totalEl)    totalEl.textContent    = money(tot);
+  }
+
+  function loadStock() {
+    if (!window.SLApi) return;
+    var PER_PAGE = 50;
+    function fetchPage(page) {
+      return SLApi.get("/api/products", { per_page: PER_PAGE, page: page }).then(function (json) {
+        var rows = Array.isArray(json.data) ? json.data : [];
+        rows.forEach(function (p) {
+          stockInfo[p.product_id] = { status: p.status_stok, tersedia: Number(p.tersedia) || 0 };
+        });
+        var meta = json.meta || {};
+        var total = Number(meta.total) || 0;
+        if (rows.length === PER_PAGE && page * PER_PAGE < total && page < 40) {
+          return fetchPage(page + 1);
+        }
+      });
+    }
+    fetchPage(1).then(render).catch(function () { });
+  }
+
+  itemsContainer.addEventListener("click", function (e) {
+    var btn  = e.target.closest("[data-action]");
+    if (!btn || btn.disabled) return;
+    var card = btn.closest("[data-id]");
+    if (!card) return;
+    var id   = Number(card.dataset.id);
+    var qOut = card.querySelector(".cart2-qty__value");
+    var qty  = qOut ? parseInt(qOut.textContent, 10) : 1;
+
+    switch (btn.dataset.action) {
+      case "inc":    SLCart.updateQty(id, qty + 1); break;
+      case "dec":    SLCart.updateQty(id, qty - 1); break;
+      case "remove": SLCart.remove(id);             break;
+    }
+  });
+
+  function showCheckoutError(text) {
+    if (!checkoutError) return;
+    checkoutError.textContent = text;
+    checkoutError.hidden = !text;
+  }
+
+  function doCheckout() {
+    var items = SLCart.getItems();
+    if (items.length === 0) return;
+
+    var sub  = SLCart.total();
+    var tot  = sub;
+    var btnSpan = checkoutBtn.querySelector("span");
+
+    showCheckoutError("");
+    checkoutBtn.disabled = true;
+    if (btnSpan) btnSpan.textContent = "Memproses...";
+
+    function resetBtn() {
+      checkoutBtn.disabled = false;
+      if (btnSpan) btnSpan.textContent = "Checkout";
+    }
+
+    function selesai(waNum, format, invoice, order) {
+      var lines = Array.isArray(order && order.items) && order.items.length
+        ? order.items.map(function (i) {
+            return { nama: i.nama_barang, qty: Number(i.jumlah), harga: Number(i.harga_satuan_real), subtotal: Number(i.subtotal) };
+          })
+        : items.map(function (i) {
+            return { nama: i.nama_barang, qty: i.qty, harga: i.harga_jual, subtotal: i.qty * i.harga_jual };
+          });
+      if (order && order.total_bayar != null) {
+        tot = Number(order.total_bayar);
+        sub = Number(order.subtotal != null ? order.subtotal : order.total_bayar);
+      }
+      var itemLines = lines.map(function (l) {
+        return "- " + l.nama + " x" + l.qty + " = " + money(l.subtotal);
+      }).join("\n");
+
+      var msg;
+      if (format) {
+        msg = format
+          .replace("{items}",   itemLines)
+          .replace("{total}",   money(tot))
+          .replace("{invoice}", invoice);
+      } else {
+        msg = "Halo Admin, saya ingin memesan:\n" + itemLines +
+              "\n\nTotal: " + money(tot) +
+              "\nNo. Invoice: " + invoice;
+      }
+
+      var snapshot = {
+        invoice:  invoice,
+        items:    lines.map(function (l) { return { nama: l.nama, qty: l.qty, harga: l.harga }; }),
+        subtotal: sub,
+        total:    tot,
+        wa_url:   "https://wa.me/" + waNum + "?text=" + encodeURIComponent(msg)
+      };
+      try { sessionStorage.setItem(ORDER_KEY, JSON.stringify(snapshot)); } catch (e) { }
+
+      SLCart.clear();
+      window.location.href = "pesanan.html";
+    }
+
+    var orderBody = {
+      items: items.map(function (i) {
+        return { product_id: i.product_id, jumlah: i.qty };
+      })
+    };
+
+    SLApi.post("/api/orders", orderBody)
+      .then(function (res) {
+        var order   = res.data || res;
+        var invoice = order.no_faktur || ("INV-" + Date.now());
+
+        SLApi.getAppConfig()
+          .then(function (data) {
+            selesai(data.wa_number || WA_NUMBER, data.format_pesanan || null, invoice, order);
+          })
+          .catch(function () {
+            selesai(WA_NUMBER, null, invoice, order);
+          });
+      })
+      .catch(function (err) {
+        resetBtn();
+        var msg = err && err.message ? err.message : "Terjadi kesalahan.";
+        showCheckoutError("Gagal membuat pesanan: " + msg + " Keranjang tidak dihapus, silakan coba lagi.");
+      });
+  }
+
+  if (checkoutBtn) {
+    checkoutBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      doCheckout();
+    });
+  }
+
+  SLCart.onChanged(render);
+
+  render();
+  loadStock();
+})();

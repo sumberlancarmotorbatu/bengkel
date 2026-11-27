@@ -1,0 +1,55 @@
+<header class="site-header">
+  <div class="container site-header__inner">
+
+    <a href="index.html" class="brand" aria-label="Sumber Lancar - Beranda admin">
+      <span class="brand__icon">
+        <img src="assets/icons/wrench.svg" alt="" width="20" height="20" />
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">Sumber Lancar</span>
+        <span class="brand__tagline">Sistem Bengkel Online</span>
+      </span>
+    </a>
+
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Buka menu">
+      <span class="nav-toggle__bar"></span>
+      <span class="nav-toggle__bar"></span>
+      <span class="nav-toggle__bar"></span>
+    </button>
+
+    <div class="site-nav" id="site-nav">
+      <nav class="nav-links" aria-label="Navigasi admin">
+        <a href="index.html"      class="nav-link" data-nav="beranda">Beranda</a>
+        <a href="transaksi.html"  class="nav-link" data-nav="transaksi">Transaksi</a>
+        <a href="stok.html"       class="nav-link" data-nav="stok">Stok</a>
+        <a href="supplier.html"   class="nav-link" data-nav="supplier">Supplier</a>
+        <a href="akun.html"       class="nav-link" data-nav="akun">Akun</a>
+        <a href="wa.html"         class="nav-link" data-nav="wa">Pengaturan WA</a>
+      </nav>
+
+      <div class="header-auth">
+        <span class="header-divider" aria-hidden="true"></span>
+        <div class="profile" data-profile>
+          <button type="button" class="nav-icon-btn profile__toggle" data-profile-toggle aria-haspopup="true" aria-expanded="false" aria-controls="profile-panel" aria-label="Profil akun">
+            <img src="assets/icons/profile-white.svg" alt="" width="28" height="28" />
+            <span class="admin-tag" data-admin-tag hidden>Admin</span>
+          </button>
+
+          <div class="profile-panel" id="profile-panel" role="menu" aria-label="Informasi akun" hidden>
+            <div class="profile-panel__info">
+              <span class="profile-role" data-profile-role>Admin</span>
+              <dl class="profile-fields">
+                <div><dt>Nama Lengkap</dt><dd data-profile-name>-</dd></div>
+                <div><dt>Username</dt><dd data-profile-username>-</dd></div>
+                <div><dt>No. HP</dt><dd data-profile-phone>-</dd></div>
+              </dl>
+            </div>
+            <a href="../index.html" class="profile-panel__item" role="menuitem" data-profile-switch>Beralih Dashboard</a>
+            <button type="button" class="profile-panel__item profile-panel__item--logout" role="menuitem" data-logout>Log Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</header>

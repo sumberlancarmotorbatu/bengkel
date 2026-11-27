@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beranda Admin - Sumber Lancar</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js?v=20261117"></script>
+  <script src="../js/auth.js" defer></script>
+  <script src="../js/include.js" defer></script>
+  <script src="js/index.js" defer></script>
+</head>
+<body data-auth="admin" data-page="beranda">
+
+  <div data-include="header"></div>
+
+  <main>
+
+    <section class="admin-hero">
+      <div class="container">
+        <p class="admin-hero__greeting">Selamat datang, Admin</p>
+
+        <h1 class="admin-hero__title">
+          Panel Kendali Bengkel
+          <span class="admin-hero__title-accent">Toko Sumber Lancar</span>
+        </h1>
+
+        <p class="admin-hero__desc">
+          Pantau pesanan, kelola stok sparepart, atur role akun, dan konfigurasi WhatsApp dari satu tempat.
+        </p>
+
+        <div class="admin-hero__actions">
+          <a href="transaksi.html" class="btn btn--primary">
+            <img src="assets/icons/truck.svg" alt="" width="16" height="16" />
+            <span>Kelola Transaksi</span>
+          </a>
+          <a href="stok.html" class="btn btn--ghost">
+            <img src="assets/icons/search.svg" alt="" width="16" height="16" />
+            <span>Kelola Sparepart</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="dashboard">
+      <div class="container">
+
+        <p id="dashboard-status" role="status" aria-live="polite" hidden></p>
+
+        <div class="stat-grid">
+
+          <article class="stat-card">
+            <img class="stat-card__icon" src="assets/icons/wallet.svg" alt="" width="22" height="22" />
+            <p class="stat-card__value" data-stat="revenue">—</p>
+            <p class="stat-card__label">Pendapatan Bulan Ini</p>
+          </article>
+
+          <article class="stat-card">
+            <img class="stat-card__icon" src="assets/icons/cart.svg" alt="" width="22" height="22" />
+            <p class="stat-card__value" data-stat="orders">—</p>
+            <p class="stat-card__label">Pesanan Menahan Stok</p>
+          </article>
+
+          <article class="stat-card">
+            <img class="stat-card__icon" src="assets/icons/package.svg" alt="" width="22" height="22" />
+            <p class="stat-card__value" data-stat="stock-alert">—</p>
+            <p class="stat-card__label">Barang Perlu Perhatian</p>
+          </article>
+
+          <article class="stat-card">
+            <img class="stat-card__icon" src="assets/icons/user-cog.svg" alt="" width="22" height="22" />
+            <p class="stat-card__value" data-stat="customers">—</p>
+            <p class="stat-card__label">Pelanggan Terdaftar</p>
+          </article>
+
+        </div>
+
+        <div class="dashboard__cols">
+
+          <div>
+            <div class="dashboard__head">
+              <h2 class="page-title">Transaksi Terbaru</h2>
+              <a href="transaksi.html" class="btn btn--primary btn--sm">Lihat semua</a>
+            </div>
+
+            <div class="table-card">
+              <table class="data-table data-table--stack" id="recent-table">
+                <caption class="sr-only">5 transaksi terbaru</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Invoice</th>
+                    <th scope="col">Tipe</th>
+                    <th scope="col">Pihak</th>
+                    <th scope="col">Tanggal</th>
+                    <th scope="col">Total</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="6" class="data-table__empty-cell">Memuat data…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="dashboard__head">
+              <h2 class="page-title">Stok Hampir Habis &amp; Habis</h2>
+              <a href="stok.html" class="btn btn--primary btn--sm">Kelola stok</a>
+            </div>
+            <div class="table-card">
+              <ul class="stock-alert-list" id="stock-alert-list">
+                <li class="stock-alert-item stock-alert-item--empty">Memuat data…</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="dashboard__head" style="margin-top:2rem">
+          <h2 class="page-title">Laba Rugi Bulanan</h2>
+        </div>
+        <div class="table-card">
+          <table class="data-table data-table--stack" id="profit-table">
+            <caption class="sr-only">Laba rugi per bulan</caption>
+            <thead>
+              <tr>
+                <th scope="col">Bulan</th>
+                <th scope="col">Penjualan Kotor</th>
+                <th scope="col">Laba Kotor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="3" class="data-table__empty-cell">Memuat data…</td></tr>
+          </table>
+        </div>
+
+        <div class="dashboard__head" style="margin-top:2rem">
+          <h2 class="page-title">Omzet per Kategori</h2>
+        </div>
+        <div class="table-card" style="padding:1rem 1.25rem">
+          <ul class="category-list" id="category-list">
+            <li class="cat-item cat-item--empty">Memuat data…</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <div data-include="footer"></div>
+
+</body>
+</html>

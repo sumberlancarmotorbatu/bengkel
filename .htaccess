@@ -1,0 +1,12 @@
+RewriteEngine On
+
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(?:sql|tests|src|~)(?:/|$) - [F,NC,L]
+RewriteRule ^(?:config\.php|config\.local(?:\.example)?\.php|README\.md|api/(?:config\.json|php\.ini)|vercel\.json|composer\.(?:json|lock))$ - [F,NC,L]
+RewriteRule ^(?:public/)?uploads/.*\.(?:php[0-9]?|phtml|phar)$ - [F,NC,L]
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(?:html|js|css)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>

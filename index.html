@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sumber Lancar - Sistem Bengkel Online</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/include.js" defer></script>
+</head>
+<body data-page="beranda">
+
+  <div data-include="header"></div>
+
+  <main>
+
+    <section class="hero">
+
+      <div class="hero__bg"></div>
+
+      <div class="container hero__content">
+        <p class="hero__greeting">Selamat Datang, Pelanggan</p>
+
+        <h1 class="hero__title">
+          Sparepart &amp; Servis Mobil Anda,
+          <span class="hero__title-accent">Lengkap dan Terpercaya</span>
+        </h1>
+
+        <p class="hero__desc">
+          Sparepart mobil Mitsubishi, Daihatsu, Suzuki, Isuzu, dan Toyota, plus tune up, ganti oli, kaki-kaki, dan mesin. Cek ketersediaan &amp; harga sparepart langsung dari HP Anda.
+        </p>
+
+        <div class="hero__actions">
+
+          <a href="keranjang.html" class="btn-hero btn-hero--primary" data-requires-login>
+            <img src="assets/icons/message-circle.svg" alt="" />
+            <span>Daftar Pesanan</span>
+          </a>
+          <a href="katalog.html" class="btn-hero btn-hero--ghost">
+            <img src="assets/icons/search.svg" alt="" />
+            <span>Cari Sparepart</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="menu-section">
+      <div class="container">
+        <div class="menu-grid">
+
+          <a href="katalog.html" class="menu-card">
+            <img class="menu-card__icon" src="assets/icons/package.svg" alt="" />
+            <h2 class="menu-card__title">Katalog Sparepart</h2>
+            <p class="menu-card__desc">Cek harga &amp; stok</p>
+          </a>
+
+          <a href="panggilan.html" class="menu-card">
+            <img class="menu-card__icon" src="assets/icons/wrench-orange.svg" alt="" />
+            <h2 class="menu-card__title">Panggil Montir</h2>
+            <p class="menu-card__desc">Isi form pemanggilan</p>
+          </a>
+
+          <a href="#tentang-kami" class="menu-card">
+            <img class="menu-card__icon" src="assets/icons/info.svg" alt="" />
+            <h2 class="menu-card__title">Tentang Kami</h2>
+            <p class="menu-card__desc">Profil bengkel</p>
+          </a>
+
+          <a href="#lokasi" class="menu-card">
+            <img class="menu-card__icon" src="assets/icons/map-pin.svg" alt="" />
+            <h2 class="menu-card__title">Lokasi</h2>
+            <p class="menu-card__desc">Temukan kami</p>
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="about" id="tentang-kami">
+      <div class="container about__inner">
+
+        <div class="about__text">
+          <h2 class="section-title">About <span class="text-primary">Us</span></h2>
+
+          <p class="about__lead">
+            Toko Sumber Lancar adalah toko sparepart dan bengkel mobil lokal yang melayani kebutuhan perawatan serta perbaikan kendaraan Anda.
+          </p>
+          <p class="about__body">
+            Kami menjual sparepart mobil Mitsubishi, Daihatsu, Suzuki, Isuzu, dan Toyota, serta melayani tune up, ganti oli, kaki-kaki, mesin, dan lain-lain. Lewat Sistem Bengkel Online (SBO), pelanggan bisa mengecek stok sparepart dan memanggil montir hanya dengan beberapa sentuhan dari HP.
+          </p>
+
+          <div class="stats">
+            <div class="stat">
+              <p class="stat__value">5</p>
+              <p class="stat__label">Merek Mobil</p>
+            </div>
+            <div class="stat">
+              <p class="stat__value">7</p>
+              <p class="stat__label">Hari Toko Buka</p>
+            </div>
+            <div class="stat">
+              <p class="stat__value">6</p>
+              <p class="stat__label">Hari Bengkel Buka</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="about__image" role="img" aria-label="Gambar kunci inggris (placeholder)">
+          <span>Gambar kunci inggris<br />480 × 480</span>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="divider" aria-hidden="true">
+      <span class="divider__line"></span>
+      <span class="divider__dot"></span>
+    </div>
+
+    <section class="location" id="lokasi">
+      <div class="container location__inner">
+
+        <div class="location__info">
+          <h2 class="section-title">
+            You can find <span class="text-primary">us</span>
+            <span class="text-primary section-title__line">at…</span>
+          </h2>
+
+          <ul class="info-list">
+            <li class="info-list__item">
+              <img src="assets/icons/map-pin-sm.svg" alt="" width="20" height="20" />
+              <span>Toko Sumber Lancar</span>
+            </li>
+            <li class="info-list__item">
+              <img src="assets/icons/clock.svg" alt="" width="20" height="20" />
+              <span><strong>Toko</strong> buka Senin – Minggu, 08.00 – 17.00</span>
+            </li>
+            <li class="info-list__item">
+              <img src="assets/icons/clock.svg" alt="" width="20" height="20" />
+              <span><strong>Bengkel</strong> buka Senin – Sabtu, 08.00 – 17.00</span>
+            </li>
+            <li class="info-list__item">
+              <img src="assets/icons/info.svg" alt="" width="20" height="20" />
+              <span>Hari besar dan hari libur: tutup</span>
+            </li>
+          </ul>
+
+          <a href="https://maps.app.goo.gl/864JEKY2tvSt4nju6" class="btn-track" target="_blank" rel="noopener">
+            <img src="assets/icons/navigation.svg" alt="" width="16" height="16" />
+            <span>Track Us</span>
+          </a>
+        </div>
+
+        <div class="map-box">
+          <a href="https://maps.app.goo.gl/864JEKY2tvSt4nju6" class="map-box__chip" target="_blank" rel="noopener">
+            Open in Maps ↗
+          </a>
+          <iframe
+            class="map-box__iframe"
+            src="https://maps.google.com/maps?output=embed&hl=id&q=Toko+Sumber+Lancar&z=17"
+            width="100%"
+            height="100%"
+            style="border:0;"
+            loading="lazy"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Lokasi Toko Sumber Lancar di Google Maps"
+          ></iframe>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <div data-include="footer"></div>
+
+</body>
+</html>
