@@ -27,7 +27,7 @@ final class Auth
             'path'     => '/',
             'secure'   => $secure,
             'httponly' => true,
-            'samesite' => 'Lax',
+            'samesite' => 'Strict',
         ]);
     }
 
@@ -86,7 +86,7 @@ final class Auth
                 'expires'  => time() - 3600,
                 'path'     => '/',
                 'httponly' => true,
-                'samesite' => 'Lax',
+                'samesite' => 'Strict',
             ]);
         }
         self::$loaded = false;

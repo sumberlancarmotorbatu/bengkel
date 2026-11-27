@@ -257,3 +257,6 @@
   loadWhatsAppConfig();
   load();
 })();
+document.querySelectorAll("form.search").forEach(function (f) {
+  f.addEventListener("submit", function (e) { e.preventDefault(); });
+});

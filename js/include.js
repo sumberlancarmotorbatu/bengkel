@@ -8,6 +8,19 @@
     footer: "partials/footer.html"
   };
 
+  function verifyAdminSession() {
+    function kick() {
+      Auth.logout();
+      window.location.replace(Auth.loginUrl(Auth.currentPath()));
+    }
+    SLApi.get("/api/auth/me").then(function (res) {
+      var u = res && (res.data || res);
+      if (!u || u.role === "CUSTOMER") kick();
+    }).catch(function (err) {
+      if (err && err.status === 401) kick();
+    });
+  }
+
   function checkAccess() {
     var required = document.body.getAttribute("data-auth");
     if (!required) return true;

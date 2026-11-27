@@ -45,7 +45,9 @@
     },
     {
       "src": "/(.*)\\.(?:html|js|css)",
-      "headers": { "Cache-Control": "no-cache, must-revalidate" },
+      "headers": {
+        "Cache-Control": "no-cache, must-revalidate"
+      },
       "continue": true
     },
     {
@@ -53,7 +55,10 @@
       "headers": {
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "SAMEORIGIN",
-        "Referrer-Policy": "strict-origin-when-cross-origin"
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "Permissions-Policy": "camera=(self), microphone=(), geolocation=(), payment=()",
+        "Cross-Origin-Opener-Policy": "same-origin"
       },
       "continue": true
     }
