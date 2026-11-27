@@ -8,6 +8,7 @@ $DEFAULTS = [
     'wa_number'        => '62895326202002',
     'wa_nama'          => 'Admin Sumber Lancar',
     'format_pesanan'   => "Halo Admin, saya ingin memesan:\n{items}\nTotal: {total}\nNo. Invoice: {invoice}",
+    'format_lupa_password' => "Halo Admin Sumber Lancar, saya lupa password akun saya:\n\nUsername: {username}\nNama Lengkap: {nama}\n\nMohon bantuannya untuk reset password. Terima kasih.",
     'format_panggilan' => "Halo Admin Sumber Lancar, saya ingin memanggil montir:\n\nNama: {nama}\nLokasi: {alamat}\nJenis Motor: {motor}\nKeluhan: {keluhan}\n\nMohon segera dibantu. Terima kasih.",
 ];
 

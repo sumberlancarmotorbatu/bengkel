@@ -196,7 +196,13 @@
         ? SLApi.patch("/api/admin/users/" + editingId, body)
         : (body.username = form.elements.username.value.trim(), SLApi.post("/api/admin/users", body));
       req
-        .then(function () { closeModal(); announce(editingId ? "Akun diperbarui." : "Akun ditambahkan."); dt.load(); })
+        .then(function () {
+          var wasEdit = !!editingId;
+          if (formSubmit) formSubmit.disabled = false;
+          closeModal();
+          announce(wasEdit ? "Akun diperbarui." : "Akun ditambahkan.");
+          dt.load();
+        })
         .catch(function (err) {
           if (formSubmit) formSubmit.disabled = false;
           var msg = err && err.status === 422 && err.details ? Object.values(err.details).join(" ") : (err && err.message ? err.message : "Terjadi kesalahan.");

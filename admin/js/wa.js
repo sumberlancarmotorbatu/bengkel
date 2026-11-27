@@ -26,6 +26,7 @@
   var elNama      = form.elements.nama;
   var elFormat    = form.elements.format;
   var elFormatPanggil = form.elements.format_panggilan;
+  var elFormatLupa = form.elements.format_lupa_password;
   var elNomorPermission = document.getElementById("wa-nomor-permission");
   var elStatus    = document.getElementById("wa-status");
   var elPreviewTo = document.getElementById("wa-preview-to");
@@ -139,6 +140,7 @@
         elNama.value   = c.wa_nama    || "";
         elFormat.value = c.format_pesanan || "";
         if (elFormatPanggil) elFormatPanggil.value = c.format_panggilan || "";
+        if (elFormatLupa) elFormatLupa.value = c.format_lupa_password || "";
         updatePreview();
       })
       .catch(function () {
@@ -167,6 +169,7 @@
       wa_nama:          elNama.value.trim(),
       format_pesanan:   elFormat.value,
       format_panggilan: elFormatPanggil ? elFormatPanggil.value : undefined,
+      format_lupa_password: elFormatLupa ? elFormatLupa.value : undefined,
     };
 
     var submitBtn = form.querySelector("[type=submit]");

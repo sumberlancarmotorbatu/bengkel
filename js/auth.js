@@ -58,17 +58,12 @@
   }
 
   function getAccounts() {
-    var list = readJSON(ACCOUNTS_KEY);
-    if (!Array.isArray(list)) {
-      list = seedAccounts();
-      writeJSON(ACCOUNTS_KEY, list);
-      return list;
-    }
-    return list;
+    removeKey(ACCOUNTS_KEY);
+    return [];
   }
 
-  function saveAccounts(list) {
-    return writeJSON(ACCOUNTS_KEY, list);
+  function saveAccounts() {
+    return false;
   }
 
   function norm(text) {

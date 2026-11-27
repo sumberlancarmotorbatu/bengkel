@@ -493,17 +493,14 @@ main {
 }
 
 .about__image {
+  display: block;
   width: 480px;
   height: 480px;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--color-text-secondary);
-  background: #e8ebee;
-  border: 2px dashed var(--color-border);
+  max-width: 100%;
+  object-fit: cover;
+  object-position: 62% center;
   border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .divider {
@@ -2664,4 +2661,25 @@ a.product-card__media { cursor: pointer; }
   box-shadow: 0 0 0 2px var(--color-dark), 0 2px 5px rgba(0, 0, 0, 0.45);
   transform: translateX(-50%) rotate(-8deg);
   pointer-events: none;
+}
+
+.auth-forgot {
+  display: block;
+  margin: -4px 0 16px;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary, #f97316);
+  text-decoration: none;
+}
+
+.auth-forgot:hover {
+  text-decoration: underline;
+}
+
+.auth-hint {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
 }
