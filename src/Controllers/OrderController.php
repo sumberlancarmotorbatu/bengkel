@@ -19,24 +19,18 @@ final class OrderController
         $in    = new Input(Http::body());
         $items = Input::items($in->raw('items'), false);
 
-        $json = json_encode(array_map(
-            static fn(array $i): array => ['id_barang' => $i['product_id'], 'jumlah' => $i['jumlah']],
-            $items
-        ));
-
-        $id = (int) Db::tx(static fn() => Db::val(
-            'SELECT o_id FROM buat_penjualan(
-                 CAST(:staff AS integer), CAST(:items AS jsonb), CAST(:cust AS integer),
-                 NULL, CAST(:hours AS integer))',
-            [
-                'staff' => $user['id'],
-                'items' => $json,
-                'cust'  => $user['id'],
-                'hours' => (int) Config::get('app.hold_hours', 24),
-            ]
-        ));
+        $id = Transactions::createSale(
+            (int) $user['id'],
+            $items,
+            (int) $user['id'],
+            null,
+            (int) Config::get('app.hold_hours', 24)
+        );
 
         $order = Transactions::find($id, $user['id']);
+        if ($order === null) {
+            throw new HttpException('Pesanan tidak dapat dimuat setelah dibuat', 500);
+        }
         $order['wa_url'] = Wa::url(
             (string) Config::get('app.wa_number', ''),
             Wa::orderText($order)

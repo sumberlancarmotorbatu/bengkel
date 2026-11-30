@@ -364,6 +364,8 @@
   function openSaleModal() {
     if (!saleModal) return;
     if (saleForm) saleForm.reset();
+    var saleSubmit = saleForm && saleForm.querySelector("[type=submit]");
+    if (saleSubmit) saleSubmit.disabled = false;
     resetSaleCustomerSearch();
     if (saleStatus) {
       saleStatus.textContent = productLoadError || (productLoading ? "Memuat daftar barang..." : "");
@@ -489,7 +491,14 @@
       var submitBtn = saleForm.querySelector("[type=submit]");
       if (submitBtn) submitBtn.disabled=true;
       SLApi.post("/api/admin/transactions/sales", body)
-        .then(function(){ closeSaleModal(); if(SLApi.notifyStockChanged)SLApi.notifyStockChanged(); dt.load(); })
+        .then(function(result){
+          if (!result || !result.data || !result.data.transaction_id) {
+            throw new Error("Server tidak mengonfirmasi transaksi penjualan.");
+          }
+          closeSaleModal();
+          if(SLApi.notifyStockChanged)SLApi.notifyStockChanged();
+          dt.load();
+        })
         .catch(function(err){
           if(submitBtn) submitBtn.disabled=false;
           if(saleStatus){ saleStatus.textContent="Gagal: "+(err&&err.message?err.message:"error"); saleStatus.hidden=false; }
@@ -710,7 +719,10 @@
       function savePurchase() {
         purchaseSubmit.disabled = true;
         SLApi.post("/api/admin/transactions/purchases", payload)
-          .then(function () {
+          .then(function (result) {
+            if (!result || !result.data || !result.data.transaction_id) {
+              throw new Error("Server tidak mengonfirmasi transaksi barang masuk.");
+            }
             purchaseSubmit.disabled = false;
             purchaseForm.reset();
             purchaseRowIndex = 0;

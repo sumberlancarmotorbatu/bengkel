@@ -57,7 +57,14 @@
           }
           throw apiError;
         }
-        return json || { data: null };
+        if (!json || typeof json !== "object" || Array.isArray(json) ||
+            !Object.prototype.hasOwnProperty.call(json, "data")) {
+          throw new ApiError(
+            "Respons server tidak valid. Perubahan belum dapat dikonfirmasi.",
+            res.status
+          );
+        }
+        return json;
       });
     }, function (error) {
       if (error && error.name === "AbortError") throw error;

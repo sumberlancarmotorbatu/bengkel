@@ -96,21 +96,12 @@ final class TransactionController
             }
         }
 
-        $json = json_encode(array_map(
-            static fn(array $i): array => array_filter(
-                ['id_barang' => $i['product_id'], 'jumlah' => $i['jumlah'], 'harga' => $i['harga']],
-                static fn($x) => $x !== null
-            ),
-            $items
-        ));
-
-        $id = (int) Db::tx(static fn() => Db::val(
-            'SELECT o_id FROM buat_penjualan(
-                 CAST(:staff AS integer), CAST(:items AS jsonb), CAST(:cust AS integer),
-                 CAST(:nama AS text), CAST(:jam AS integer))',
-            ['staff' => $user['id'], 'items' => $json, 'cust' => $cust, 'nama' => $nama, 'jam' => $jam]
-        ));
-        Http::ok(Transactions::find($id), null, 201);
+        $id = Transactions::createSale((int) $user['id'], $items, $cust, $nama, $jam);
+        $transaction = Transactions::find($id);
+        if ($transaction === null) {
+            throw new HttpException('Penjualan tidak dapat dimuat setelah dibuat', 500);
+        }
+        Http::ok($transaction, null, 201);
     }
 
     public static function createPurchase(array $params, ?array $user): void
