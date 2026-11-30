@@ -108,6 +108,7 @@ final class ProductController
         if ($v !== null) { $f['jenis_barang'] = $v; }
         $v = $in->str('merk', 1, 50, false);
         if ($v !== null) { $f['merk'] = $v; }
+        elseif ($in->has('merk') && is_string($in->raw('merk')) && trim($in->raw('merk')) === '') { $f['merk'] = null; }
         foreach (['harga_jual_default', 'stok_minimal'] as $k) {
             $n = $in->int($k, 0, 2000000000, false);
             if ($n !== null) { $f[$k] = $n; }

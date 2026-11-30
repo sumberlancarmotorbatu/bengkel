@@ -45,7 +45,7 @@
           '<td data-label="Aksi" class="data-table__actions">' +
             '<span class="row-actions">' +
               window.SLActions.button("edit", {
-                tag: "a", href: "stok-form.html?id=" + p.product_id,
+                tag: "a", href: "stok.html?id=" + p.product_id,
                 tip: "Edit data barang", label: "Edit " + p.nama_barang
               }) +
               (p.aktif
@@ -256,6 +256,8 @@
       if (kartuSelect && kartuSelect.value) loadKartuStok(kartuSelect.value);
     });
   }
+
+  window.addEventListener("stok:changed", function () { dt.load(); });
 
   dt.load();
 })();

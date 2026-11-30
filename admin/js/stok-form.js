@@ -308,7 +308,23 @@
     if (modal) modal.hidden = false;
   }
 
+  function openEditModal(editId) {
+    id = String(editId);
+    closeCropEditor(true);
+    form.reset();
+    selectedImageFile = null;
+    imageInputError = null;
+    clearErrors();
+    showSavedImage(null);
+    titleEl.textContent = "Edit Barang";
+    submitEl.textContent = "Simpan Perubahan";
+    document.title = "Edit Barang - Admin Sumber Lancar";
+    if (modal) modal.hidden = false;
+    setModeEdit();
+  }
+
   function closeModal() {
+    id = null;
     closeCropEditor(true);
     if (modal) modal.hidden = true;
     if (window.location.search) {
@@ -317,6 +333,15 @@
   }
 
   if (addBtn) addBtn.addEventListener("click", openAddModal);
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var link = e.target.closest && e.target.closest('a[href^="stok.html?id="]');
+    if (!link) return;
+    var m = /[?&]id=(\d+)/.exec(link.getAttribute("href"));
+    if (!m) return;
+    e.preventDefault();
+    openEditModal(m[1]);
+  });
   if (closeBtn) closeBtn.addEventListener("click", closeModal);
   if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
   if (modal) {
@@ -503,7 +528,8 @@
       jenis_barang:       katSelect ? katSelect.value : "",
       harga_jual_default: parseInt(form.elements.harga_jual_default.value, 10),
       stok_minimal:       parseInt(form.elements.stok_minimal.value       || "0", 10),
-      merk:               (form.elements.merk.value || "").trim() || undefined
+      merk:               id ? (form.elements.merk.value || "").trim()
+                             : ((form.elements.merk.value || "").trim() || undefined)
     };
 
     var isNew = !id;
@@ -557,8 +583,9 @@
         showStatus("ok", "Data barang tersimpan" + imageStatus + "." +
           " Catat stok dan harga beli aktual melalui Transaksi > Barang Masuk.");
         setTimeout(function () {
-          window.location.href = LIST_PAGE;
-        }, 1200);
+          closeModal();
+          window.dispatchEvent(new CustomEvent("stok:changed"));
+        }, 700);
       })
       .catch(function (err) {
         submitEl.disabled = false;
