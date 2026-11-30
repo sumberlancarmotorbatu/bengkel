@@ -1,9 +1,12 @@
 var configScriptPath = new URL(document.currentScript.src).pathname;
 var projectPath = configScriptPath.replace(/\/js\/config\.js$/, "");
 var isLocalHost = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
+var apiOrigin = isLocalHost && window.location.port === "5500"
+  ? window.location.protocol + "//" + window.location.hostname
+  : window.location.origin;
 var apiBase = (projectPath === "" && !isLocalHost)
   ? window.location.origin
-  : window.location.protocol + "//" + window.location.hostname + projectPath + "/public";
+  : apiOrigin + projectPath + "/public";
 
 window.SL_CONFIG = {
   API_BASE: apiBase,
