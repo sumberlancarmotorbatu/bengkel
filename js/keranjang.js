@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var WA_NUMBER = (window.SL_CONFIG && window.SL_CONFIG.WA_NUMBER) || "62895326202002";
+  var WA_NUMBER = (window.SL_CONFIG && window.SL_CONFIG.WA_NUMBER) || "6285804600649";
   var ORDER_KEY = "sl_last_order_v1";
 
   var itemsContainer = document.getElementById("cart-items");

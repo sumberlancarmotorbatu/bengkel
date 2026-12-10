@@ -15,7 +15,7 @@
   function currentUser() {
     var auth = global.SLAuth;
     var user = auth && auth.getCurrentUser ? auth.getCurrentUser() : null;
-    return user && user.role === "client" ? user : null;
+    return user && (user.role === "client" || user.role === "mechanic") ? user : null;
   }
 
   function hydrateBackendIdentity(user) {
@@ -98,7 +98,7 @@
 
   function add(product) {
     var key = currentCartKey();
-    if (!key) throw new Error("Masuk dengan akun pelanggan untuk memakai keranjang.");
+    if (!key) throw new Error("Masuk dengan akun pelanggan atau Montir untuk memakai keranjang.");
     var items = read(key);
     var found = false;
     for (var i = 0; i < items.length; i++) {

@@ -47,7 +47,6 @@ final class ProductController
     public static function create(array $params, ?array $user): void
     {
         $in    = new Input(Http::body());
-        $kode  = $in->str('kode_barang', 2, 30, false, '/^[A-Za-z0-9_-]+$/');
         $nama  = $in->str('nama_barang', 2, 100);
         $jenis = $in->str('jenis_barang', 2, 30);
         $merk  = $in->str('merk', 1, 50, false);
@@ -60,17 +59,7 @@ final class ProductController
         }
         $in->check();
 
-        $id = Db::tx(static function () use ($kode, $nama, $jenis, $merk, $jual, $min): int {
-            if ($kode !== null) {
-                return (int) Db::val(
-                    'INSERT INTO products (kode_barang, nama_barang, jenis_barang, merk,
-                                           harga_jual_default, stok_minimal)
-                     VALUES (:k, :n, :j, :m, :h, :s) RETURNING id',
-                    ['k' => strtoupper($kode), 'n' => $nama, 'j' => $jenis, 'm' => $merk,
-                     'h' => $jual, 's' => $min]
-                );
-            }
-
+        $id = Db::tx(static function () use ($nama, $jenis, $merk, $jual, $min): int {
             $id = (int) Db::val("SELECT nextval(pg_get_serial_sequence('products', 'id'))");
             $baseCode = 'BRG-' . str_pad((string) $id, 5, '0', STR_PAD_LEFT);
             $code = $baseCode;

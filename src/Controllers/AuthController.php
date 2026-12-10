@@ -13,15 +13,42 @@ use App\RateLimiter;
 final class AuthController
 {
 
+    public static function usernameAvailability(array $params, ?array $user): void
+    {
+        $username = Http::query('username');
+        if (mb_strlen($username) < 3 || mb_strlen($username) > 50
+            || !preg_match('/^[A-Za-z0-9_.]+$/', $username)) {
+            throw new HttpException('Username tidak valid', 422, [
+                'username' => 'Username hanya boleh 3-50 karakter berupa huruf, angka, titik, atau garis bawah.',
+            ]);
+        }
+
+        $exists = Db::val(
+            'SELECT 1 FROM users WHERE LOWER(nama_pengguna) = :username',
+            ['username' => strtolower($username)]
+        ) !== null;
+        Http::ok(['available' => !$exists]);
+    }
+
     public static function register(array $params, ?array $user): void
     {
         $in       = new Input(Http::body());
         $username = $in->str('username', 3, 50, true, '/^[A-Za-z0-9_.]+$/');
-        $password = $in->password('password', 6, 72);
+        $password = $in->password('password', 1, 72);
+        $password2 = $in->password('password2', 1, 72);
+        if ($password !== null && mb_strlen($password) < 8) {
+            $in->error('password', 'Password minimal 8 karakter.');
+        }
+        if ($password2 !== null && mb_strlen($password2) < 8) {
+            $in->error('password2', 'Konfirmasi password minimal 8 karakter.');
+        }
         $nama     = $in->str('nama_lengkap', 2, 100);
-        $telp     = $in->str('no_telepon', 8, 20, true, '/^[0-9+\- ]+$/');
+        $telp     = $in->str('no_telepon', 10, 15, true, '/^\d+$/');
+        if ($telp !== null && !preg_match('/^(08|62)\d{8,13}$/', $telp)) {
+            $in->error('no_telepon', 'Masukkan nomor WhatsApp yang valid, contoh: 081234567890.');
+        }
         $alamat   = $in->str('alamat', 1, 500, false);
-        if ($in->has('password2') && $in->raw('password2') !== $password) {
+        if ($password !== null && $password2 !== null && $password2 !== $password) {
             $in->error('password2', 'Password tidak sama');
         }
         $in->check();

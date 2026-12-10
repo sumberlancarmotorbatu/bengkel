@@ -12,12 +12,14 @@
   var SAMPLE_PANGGILAN = {
     nama:    "Budi Santoso",
     alamat:  "Jl. Melati No. 5, Malang",
-    motor:   "Honda Beat 2022",
-    keluhan: "Motor tidak bisa distarter, bunyi klik saja",
+    kendaraan: "Toyota Avanza 2018",
+    motor:     "Toyota Avanza 2018",   // placeholder lama, tetap didukung
+    keluhan:   "Mesin tidak bisa distarter, bunyi klik saja",
   };
 
   var PLACEHOLDERS_PESANAN   = ["items", "total", "invoice"];
-  var PLACEHOLDERS_PANGGILAN = ["nama", "alamat", "motor", "keluhan"];
+  var PLACEHOLDERS_PANGGILAN = ["nama", "alamat", "kendaraan", "motor", "keluhan"];
+  var LOCATION_SHARE_NOTE = "Setelah mengirim pesan pemanggilan ini, silakan bagikan lokasi Anda lewat Share location atau Live location di WhatsApp.";
 
   var form = document.getElementById("wa-form");
   if (!form) return;
@@ -58,6 +60,7 @@
     if (elPreviewPanggilBody && elFormatPanggil) {
       elPreviewPanggilBody.textContent = elFormatPanggil.value.trim()
         ? fillTemplate(elFormatPanggil.value, SAMPLE_PANGGILAN)
+          .replace(/Jenis Kendaraan:/gi, "Kendaraan:") + "\n\n" + LOCATION_SHARE_NOTE
         : "Format panggilan masih kosong.";
     }
   }
@@ -120,7 +123,7 @@
         check(elFormatPanggil, "Format panggilan wajib diisi.");
       } else if (unknownPangg.length) {
         check(elFormatPanggil, "Placeholder tidak dikenal: " + unknownPangg.join(", ") +
-          ". Gunakan {nama}, {alamat}, {motor}, atau {keluhan}.");
+          ". Gunakan {nama}, {alamat}, {kendaraan}, atau {keluhan}.");
       } else {
         check(elFormatPanggil, "");
       }

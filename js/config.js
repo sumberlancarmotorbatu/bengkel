@@ -11,7 +11,7 @@ var apiBase = (projectPath === "" && !isLocalHost)
 window.SL_CONFIG = {
   API_BASE: apiBase,
 
-  WA_NUMBER: "62895326202002",
+  WA_NUMBER: "6285804600649",
   CATALOG_PAGE_SIZE: 12,
   ADMIN_PAGE_SIZE: 15,
   REFRESH_MS: 30000

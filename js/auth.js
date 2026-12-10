@@ -5,8 +5,8 @@
   var SESSION_KEY = "sl_auth_session_v1";
   var LEGACY_KEYS = ["sl_logged_in", "sl_admin_logged_in"];
 
-  var HOME = { admin: "admin/index.html", client: "index.html" };
-  var ROLES = ["admin", "client"];
+  var HOME = { admin: "admin/index.html", client: "index.html", mechanic: "index.html" };
+  var ROLES = ["admin", "client", "mechanic"];
 
   var _path     = window.location.pathname;
   var _adminIdx = _path.indexOf("/admin/");
@@ -224,7 +224,7 @@
     if (!ok) return null;
     var isAdminPage = value.indexOf("admin/") === 0;
     if (role === "admin" && !isAdminPage) return null;
-    if (role === "client" && isAdminPage) return null;
+    if (role !== "admin" && isAdminPage) return null;
     return rootUrl(value);
   }
 
@@ -242,7 +242,9 @@
       window.location.replace(loginUrl(currentPath()));
       return false;
     }
-    if (user.role !== role) {
+    var allowed = user.role === role ||
+      (role === "shopper" && (user.role === "client" || user.role === "mechanic"));
+    if (!allowed) {
       window.location.replace(homeFor(user.role) + "?denied=1");
       return false;
     }

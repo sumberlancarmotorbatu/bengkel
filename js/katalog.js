@@ -103,10 +103,12 @@
     grid.querySelectorAll("[data-requires-login]").forEach(function (el) {
       el.addEventListener("click", function (event) {
         var user = window.SLAuth && SLAuth.getCurrentUser();
-        if (user && user.role === "client") return;
+        if (user && (user.role === "client" || user.role === "mechanic")) return;
         event.preventDefault();
         if (user) {
-          SLAuth.showNotice("Akun admin tidak dapat memakai fitur belanja.");
+          SLAuth.showNotice(user.role === "mechanic"
+            ? "Akun Montir tidak dapat memakai fitur belanja."
+            : "Akun admin tidak dapat memakai fitur belanja.");
           return;
         }
         window.location.href = SLAuth.loginUrl(SLAuth.currentPath());
@@ -231,7 +233,7 @@
       window.location.href = auth.loginUrl(auth.currentPath());
       return;
     }
-    if (user.role !== "client") {
+    if (user.role !== "client" && user.role !== "mechanic") {
       auth.showNotice("Akun admin tidak dapat memakai fitur belanja. Masuk dengan akun client.");
       return;
     }

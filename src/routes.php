@@ -13,6 +13,7 @@ use App\Router;
 
 return static function (Router $r): void {
     $customer = ['CUSTOMER'];
+    $shopper  = ['CUSTOMER', 'MECHANIC'];
     $staff    = ['ADMIN', 'MECHANIC'];
     $admin    = ['ADMIN'];
 
@@ -21,16 +22,17 @@ return static function (Router $r): void {
     $r->add('GET', '/api/products/{id}', [CatalogController::class, 'product']);
     $r->add('GET', '/api/categories', [CatalogController::class, 'categories']);
 
-    $r->add('POST', '/api/auth/register', [AuthController::class, 'register']);
-    $r->add('POST', '/api/auth/login',    [AuthController::class, 'login']);
-    $r->add('POST', '/api/auth/logout',   [AuthController::class, 'logout']);
-    $r->add('GET',  '/api/auth/me',       [AuthController::class, 'me'], []);
-    $r->add('PATCH', '/api/auth/me',      [AuthController::class, 'updateMe'], $customer);
+    $r->add('GET',  '/api/auth/username-availability', [AuthController::class, 'usernameAvailability']);
+    $r->add('POST', '/api/auth/register',              [AuthController::class, 'register']);
+    $r->add('POST', '/api/auth/login',                 [AuthController::class, 'login']);
+    $r->add('POST', '/api/auth/logout',                [AuthController::class, 'logout']);
+    $r->add('GET',  '/api/auth/me',                    [AuthController::class, 'me'], []);
+    $r->add('PATCH', '/api/auth/me',                   [AuthController::class, 'updateMe'], $customer);
 
-    $r->add('POST', '/api/orders',               [OrderController::class, 'create'], $customer);
-    $r->add('GET',  '/api/orders',               [OrderController::class, 'index'],  $customer);
-    $r->add('GET',  '/api/orders/{id}',          [OrderController::class, 'show'],   $customer);
-    $r->add('POST', '/api/orders/{id}/cancel',   [OrderController::class, 'cancel'], $customer);
+    $r->add('POST', '/api/orders',               [OrderController::class, 'create'], $shopper);
+    $r->add('GET',  '/api/orders',               [OrderController::class, 'index'],  $shopper);
+    $r->add('GET',  '/api/orders/{id}',          [OrderController::class, 'show'],   $shopper);
+    $r->add('POST', '/api/orders/{id}/cancel',   [OrderController::class, 'cancel'], $shopper);
 
     $r->add('GET',    '/api/admin/products',        [ProductController::class, 'index'],   $staff);
     $r->add('GET',    '/api/admin/products/{id}',   [ProductController::class, 'show'],    $staff);

@@ -50,10 +50,11 @@
     var user = Auth.getCurrentUser();
     setHidden("[data-auth-login]", !!user);
     setHidden("[data-profile]", !user);
-    setHidden("[data-client-only]", !!user && user.role === "admin");
+    setHidden("[data-shopper-only]", !!user && user.role !== "client" && user.role !== "mechanic");
+    setHidden("[data-mechanic-only]", !user || user.role !== "mechanic");
 
     var isAdmin = !!user && user.role === "admin";
-    setHidden("[data-profile-config]", isAdmin);
+    setHidden("[data-profile-config]", !user || user.role !== "client");
     setHidden("[data-profile-switch]", !isAdmin);
 
     setHidden("[data-admin-tag]", !isAdmin);
@@ -62,7 +63,11 @@
     });
 
     var roleEl = document.querySelector("[data-profile-role]");
-    if (roleEl && user) roleEl.textContent = isAdmin ? "Akun Admin" : "Akun User";
+    if (roleEl && user) {
+      roleEl.textContent = isAdmin ? "Akun Admin" : (user.role === "mechanic" ? "Akun Montir" : "Akun User");
+    }
+    var greeting = document.querySelector(".hero__greeting");
+    if (greeting && user && user.role === "mechanic") greeting.textContent = "Selamat Datang, Montir";
 
     if (user) fillProfile(user);
     updateCartBadge();
@@ -147,11 +152,13 @@
     document.querySelectorAll("[data-requires-login]").forEach(function (link) {
       link.addEventListener("click", function (event) {
         var user = Auth.getCurrentUser();
-        if (user && user.role === "client") return;
+        if (user && (user.role === "client" || user.role === "mechanic")) return;
         event.preventDefault();
 
         if (user) {
-          Auth.showNotice("Akun admin tidak dapat memakai fitur belanja. Masuk dengan akun client.");
+          Auth.showNotice(user.role === "mechanic"
+            ? "Akun Montir tidak dapat memakai fitur belanja."
+            : "Akun admin tidak dapat memakai fitur belanja. Masuk dengan akun client.");
           return;
         }
         var href = link.getAttribute("href") || "";

@@ -5,11 +5,11 @@ header('Content-Type: application/json; charset=utf-8');
 $CONFIG_FILE = __DIR__ . '/config.json';
 
 $DEFAULTS = [
-    'wa_number'        => '62895326202002',
+    'wa_number'        => '6285804600649',
     'wa_nama'          => 'Admin Sumber Lancar',
     'format_pesanan'   => "Halo Admin, saya ingin memesan:\n{items}\nTotal: {total}\nNo. Invoice: {invoice}",
     'format_lupa_password' => "Halo Admin Sumber Lancar, saya lupa password akun saya:\n\nUsername: {username}\nNama Lengkap: {nama}\n\nMohon bantuannya untuk reset password. Terima kasih.",
-    'format_panggilan' => "Halo Admin Sumber Lancar, saya ingin memanggil montir:\n\nNama: {nama}\nLokasi: {alamat}\nJenis Motor: {motor}\nKeluhan: {keluhan}\n\nMohon segera dibantu. Terima kasih.",
+    'format_panggilan' => "Halo Admin Sumber Lancar, saya ingin memanggil montir:\n\nNama: {nama}\nLokasi: {alamat}\nKendaraan: {kendaraan}\nKeluhan: {keluhan}\n\nMohon segera dibantu. Terima kasih.",
 ];
 
 function json_ok(mixed $data): never
@@ -98,7 +98,6 @@ if ($method === 'POST') {
     if (!is_array($data)) json_err('Request body harus JSON.');
 
     $config  = load_config($CONFIG_FILE, $DEFAULTS);
-    $previousNumber = preg_replace('/[\s\-().+]/', '', (string) $config['wa_number']);
     $isMainAdmin = isset($user['username']) && strtolower((string) $user['username']) === 'admin';
     if (!$isMainAdmin && array_key_exists('wa_number', $data)) {
         $requestedNumber = preg_replace('/[\s\-().+]/', '', (string) $data['wa_number']);
@@ -122,23 +121,19 @@ if ($method === 'POST') {
     }
     $config['wa_number'] = $num;
 
-    if ($isMainAdmin && $num !== $previousNumber) {
-        try {
-            $updated = App\Db::exec(
-                'UPDATE users SET no_telepon = :number
-                  WHERE LOWER(nama_pengguna) = \'admin\'',
-                ['number' => $num]
-            );
-            if ($updated === 0) {
-                json_err('Akun Admin Utama tidak ditemukan.', 500);
-            }
-        } catch (\Throwable $e) {
-            json_err('Gagal memperbarui nomor WhatsApp Admin Utama.', 500);
-        }
-    }
-
     try {
-        App\Db::tx(static function () use ($config): void {
+        App\Db::tx(static function () use ($config, $isMainAdmin, $num): void {
+            if ($isMainAdmin) {
+                $updated = App\Db::exec(
+                    'UPDATE users SET no_telepon = :number
+                      WHERE LOWER(nama_pengguna) = \'admin\'',
+                    ['number' => $num]
+                );
+                if ($updated === 0) {
+                    throw new \RuntimeException('Akun Admin Utama tidak ditemukan.');
+                }
+            }
+
             foreach ($config as $key => $value) {
                 App\Db::exec(
                     'INSERT INTO app_settings (kunci, nilai, diperbarui_pada) VALUES (:k, :v, now())
@@ -148,15 +143,8 @@ if ($method === 'POST') {
             }
         });
     } catch (\Throwable $e) {
-        error_log('[config] gagal menyimpan: ' . $e->getMessage());
-        if ($isMainAdmin && $num !== $previousNumber) {
-            App\Db::exec(
-                'UPDATE users SET no_telepon = :number
-                  WHERE LOWER(nama_pengguna) = \'admin\'',
-                ['number' => $previousNumber]
-            );
-        }
-        json_err('Gagal menyimpan konfigurasi. Pastikan tabel app_settings sudah dibuat (sql/migrations).', 500);
+        error_log('[config] gagal menyimpan atau menyinkronkan nomor admin: ' . $e->getMessage());
+        json_err('Gagal menyimpan pengaturan WhatsApp atau menyinkronkan nomor Admin Utama.', 500);
     }
 
     json_ok($config);

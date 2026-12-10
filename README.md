@@ -198,7 +198,7 @@ return [
     ],
     'app' => [
         'debug'     => false,
-        'wa_number' => '6281234567890',
+        'wa_number' => '6285804600649',
     ],
 ];
 ```
@@ -233,7 +233,7 @@ RewriteRule ^ index.php [QSA,L]
 ```js
 window.SL_CONFIG = {
   API_BASE:        "http://localhost/kayang/public",  // URL backend
-  WA_NUMBER:       "6281234567890",                   // Nomor WA admin (fallback)
+  WA_NUMBER:       "6285804600649",                   // Nomor WA admin (fallback)
   CATALOG_PAGE_SIZE: 12,
   ADMIN_PAGE_SIZE:   15,
   REFRESH_MS:      30000  // Auto-refresh dashboard (ms)
@@ -250,7 +250,7 @@ window.SL_CONFIG = {
 | `DB_USER` | _(kosong)_ | User database; atur melalui konfigurasi lokal |
 | `DB_PASS` | _(kosong)_ | Password database |
 | `APP_DEBUG` | `0` | Mode debug (1 = aktif) |
-| `WA_NUMBER` | `6281234567890` | Nomor WA admin |
+| `WA_NUMBER` | `6285804600649` | Nomor WA admin |
 | `ALLOWED_ORIGINS` | `http://localhost:5500,http://127.0.0.1:5500` | Origin tambahan yang diizinkan untuk CORS |
 
 Nilai bisa diset via environment variable atau `config.local.php`.

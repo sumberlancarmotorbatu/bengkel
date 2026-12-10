@@ -652,7 +652,7 @@ BEGIN
     'admin',
     crypt(v_admin_password, gen_salt('bf', 12)),
     'Admin Utama',
-    '62895326202002',
+    '6285804600649',
     'Jl. Brantas No.26, Ngaglik, Kec. Batu, Kota Batu, Jawa Timur 65311',
     'ADMIN'
   );
@@ -661,3 +661,9 @@ END $$;
 
 SELECT setval(pg_get_serial_sequence('users', 'id'), (SELECT MAX(id) FROM users));
 ANALYZE;
+
+-- (PENTING !) kalau ingin mengubah kata sandi admin, jalankan perintah berikut di psql (ganti PASSWORD_BARU_YANG_KUAT dengan kata sandi baru yang kuat):
+
+--UPDATE users
+--SET kata_sandi_hash = crypt('PASSWORD_BARU_YANG_KUAT', gen_salt('bf', 12))
+--WHERE nama_pengguna = 'admin';

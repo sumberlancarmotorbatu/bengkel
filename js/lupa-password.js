@@ -2,7 +2,7 @@
   "use strict";
 
   var DEFAULT_TEMPLATE = "Halo Admin Sumber Lancar, saya lupa password akun saya:\n\nUsername: {username}\nNama Lengkap: {nama}\n\nMohon bantuannya untuk reset password. Terima kasih.";
-  var WA_NUMBER = (window.SL_CONFIG && window.SL_CONFIG.WA_NUMBER) || "62895326202002";
+  var WA_NUMBER = (window.SL_CONFIG && window.SL_CONFIG.WA_NUMBER) || "6285804600649";
 
   var form = document.getElementById("forgot-form");
   var msg = document.getElementById("auth-msg");

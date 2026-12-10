@@ -15,7 +15,6 @@
   var addBtn   = document.getElementById("btn-add-product");
   var closeBtn = document.getElementById("product-form-close");
   var cancelBtn = document.getElementById("product-form-cancel");
-  var kodeWrap = document.getElementById("kode-wrap");
   var imageInput = form.elements.gambar;
   var cameraInput = document.getElementById("gambar-kamera");
   var cameraButton = document.getElementById("gambar-camera-button");
@@ -74,7 +73,7 @@
   }
 
   function clearErrors() {
-    ["kode_barang", "nama_barang", "jenis_barang", "harga_jual_default", "gambar"].forEach(function (n) {
+    ["nama_barang", "jenis_barang", "harga_jual_default", "gambar"].forEach(function (n) {
       setError(n, "");
     });
   }
@@ -301,7 +300,6 @@
     submitEl.textContent = "Simpan Barang";
     submitEl.disabled = false;
     document.title = "Tambah Barang - Admin Sumber Lancar";
-    if (kodeWrap) kodeWrap.hidden = false;
     var stokInfo = document.getElementById("stok-info");
     if (stokInfo) stokInfo.hidden = true;
     statusEl.hidden = true;
@@ -353,18 +351,12 @@
     if (e.key === "Escape" && modal && !modal.hidden) closeModal();
   });
 
-  function validate(isEdit) {
+  function validate() {
     var ok = true;
 
     function check(name, cond, msg) {
       if (!cond) { setError(name, msg); ok = false; }
       else        { setError(name, ""); }
-    }
-
-    if (!isEdit) {
-      var kode = (form.elements.kode_barang.value || "").trim();
-      check("kode_barang", kode === "" || /^[A-Za-z0-9_-]{2,30}$/.test(kode),
-        "Kode barang harus 2–30 karakter (huruf/angka/-/_), atau kosongkan untuk kode otomatis.");
     }
 
     var nama = (form.elements.nama_barang.value || "").trim();
@@ -393,7 +385,7 @@
     return ok;
   }
 
-  ["kode_barang", "nama_barang", "harga_jual_default"].forEach(function (name) {
+  ["nama_barang", "harga_jual_default"].forEach(function (name) {
     var el = form.elements[name];
     if (el) el.addEventListener("input", function () { setError(name, ""); });
   });
@@ -485,8 +477,6 @@
         submitEl.textContent = "Simpan Perubahan";
         document.title       = "Edit Barang - Admin Sumber Lancar";
 
-        if (kodeWrap) kodeWrap.hidden = true;
-
         var stokInfo = document.getElementById("stok-info");
         if (stokInfo) {
           stokInfo.textContent = "Stok tersedia: " + (p.tersedia !== undefined ? p.tersedia : p.stok) +
@@ -518,7 +508,7 @@
       return;
     }
     clearErrors();
-    if (!validate(!!id)) return;
+    if (!validate()) return;
 
     submitEl.disabled = true;
     showStatus("ok", "Menyimpan...");
@@ -540,8 +530,6 @@
     if (id) {
       req = SLApi.put("/api/admin/products/" + id, payload);
     } else {
-      var kodeBarang = (form.elements.kode_barang.value || "").trim();
-      if (kodeBarang) payload.kode_barang = kodeBarang.toUpperCase();
       req = SLApi.post("/api/admin/products", payload);
     }
 
@@ -558,7 +546,6 @@
           titleEl.textContent = "Edit Barang";
           submitEl.textContent = "Simpan Perubahan";
           document.title = "Edit Barang - Admin Sumber Lancar";
-          if (kodeWrap) kodeWrap.hidden = true;
         }
 
         if (imageFileToUpload) {
@@ -592,11 +579,6 @@
         var msg = err && err.status === 422 && err.details
           ? Object.values(err.details).join(" ")
           : (err && err.message ? err.message : "Gagal menyimpan.");
-        if (err && err.status === 409) {
-          msg = /kode barang sudah dipakai/i.test(msg)
-            ? "Kode barang sudah digunakan. Pilih kode lain atau kosongkan untuk membuat kode otomatis."
-            : msg;
-        }
         if (productSaved && imageChanged) {
           submitEl.textContent = "Coba Lagi";
           msg = "Data barang sudah tersimpan, tetapi " +

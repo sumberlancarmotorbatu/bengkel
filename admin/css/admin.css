@@ -2040,3 +2040,36 @@ body:not(.page-dark) .page-subtitle,
 }
 
 .form-backdrop .form-modal .modal-note + #purchase-items { margin-top: 12px; }
+
+/* Tombol hapus baris barang (Penjualan Baru & Barang Masuk):
+   hanya tampil bila ada 2 baris atau lebih, diletakkan di pojok kanan atas kartu baris */
+.form-backdrop .form-modal .sale-item-row {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) 72px minmax(110px, 130px);
+  align-items: start;
+}
+
+.form-backdrop .form-modal .sale-item-row:not(:only-child) {
+  padding-top: 42px;
+}
+
+.form-backdrop .form-modal .sale-item-row .sale-item-remove,
+.form-backdrop .form-modal .sale-item-row .purchase-item-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+  border-radius: 50%;
+}
+
+.form-backdrop .form-modal .sale-item-row:only-child .sale-item-remove,
+.form-backdrop .form-modal .sale-item-row:only-child .purchase-item-remove {
+  display: none;
+}

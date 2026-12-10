@@ -138,7 +138,7 @@
       window.location.href = SLAuth.loginUrl(SLAuth.currentPath());
       return;
     }
-    if (user.role !== "client") {
+    if (user.role !== "client" && user.role !== "mechanic") {
       SLAuth.showNotice("Akun admin tidak dapat memakai fitur belanja. Masuk dengan akun client.");
       return;
     }
