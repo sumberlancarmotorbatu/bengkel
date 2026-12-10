@@ -129,17 +129,31 @@ final class Http
         ];
     }
 
-    public static function cors(): void
-    {
+    public static function cors(
+        ?string $methods = null,
+        ?string $headers = null,
+        bool $allowSameOrigin = false
+    ): bool {
         $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
         $allowed = Config::get('app.allowed_origins', []);
-        if ($origin !== '' && is_array($allowed) && in_array($origin, $allowed, true)) {
+        $originAllowed = $origin !== '' && is_array($allowed) && in_array($origin, $allowed, true);
+
+        if (!$originAllowed && $allowSameOrigin && $origin !== '') {
+            $host = $_SERVER['HTTP_HOST'] ?? '';
+            $originAllowed = $host !== ''
+                && hash_equals((self::isHttps() ? 'https://' : 'http://') . $host, $origin);
+        }
+
+        header('Vary: Origin');
+
+        if ($originAllowed) {
             header('Access-Control-Allow-Origin: ' . $origin);
             header('Access-Control-Allow-Credentials: true');
-            header('Access-Control-Allow-Headers: Content-Type, X-Requested-With');
-            header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-            header('Vary: Origin');
+            header('Access-Control-Allow-Headers: ' . ($headers ?? 'Content-Type, X-Requested-With'));
+            header('Access-Control-Allow-Methods: ' . ($methods ?? 'GET, POST, PUT, PATCH, DELETE, OPTIONS'));
         }
+
+        return $originAllowed;
     }
 
     public static function fromPdo(\PDOException $e): never

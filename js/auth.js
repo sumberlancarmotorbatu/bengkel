@@ -128,9 +128,13 @@
     return getCurrentUser() !== null;
   }
 
+  function canShop(user) {
+    return !!user && (user.role === "client" || user.role === "mechanic");
+  }
+
   function hasRole(role) {
     var user = getCurrentUser();
-    return !!user && user.role === role;
+    return !!user && (user.role === role || (role === "shopper" && canShop(user)));
   }
 
   function homeFor(role) {
@@ -242,8 +246,7 @@
       window.location.replace(loginUrl(currentPath()));
       return false;
     }
-    var allowed = user.role === role ||
-      (role === "shopper" && (user.role === "client" || user.role === "mechanic"));
+    var allowed = user.role === role || (role === "shopper" && canShop(user));
     if (!allowed) {
       window.location.replace(homeFor(user.role) + "?denied=1");
       return false;
@@ -279,6 +282,7 @@
     registerClient: registerClient,
     getCurrentUser: getCurrentUser,
     isLoggedIn: isLoggedIn,
+    canShop: canShop,
     hasRole: hasRole,
     requireRole: requireRole,
     homeFor: homeFor,

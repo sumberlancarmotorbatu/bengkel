@@ -40,9 +40,18 @@
     }
   }
 
-  FIELDS.forEach(function (name) {
-    form.elements[name].addEventListener("input", function () { setFieldError(name, ""); });
-  });
+  var validator = window.SLValidate ? SLValidate.attach(form, [
+    { name: "username", required: true,
+      validate: function (v) { return SLValidate.isUsername(v.trim()) ? "" : SLValidate.messages.username; } },
+    { name: "nama_lengkap", required: true,
+      validate: function (v) { return SLValidate.isName(v.trim(), 2, 100) ? "" : SLValidate.messages.nama; } },
+    { name: "no_telepon", required: true, digitOnly: true,
+      validate: function (v) { return SLValidate.isCustomerPhone(v.trim()) ? "" : SLValidate.messages.customerPhone; } },
+    { name: "alamat",
+      validate: function (v) { return SLValidate.cpLen(v.trim()) > 500 ? SLValidate.messages.alamat : ""; } },
+    { name: "password", isBlankEmpty: true,
+      validate: function (v) { return SLValidate.isPassword(v, 6, 72) ? "" : SLValidate.messages.passwordShort; } }
+  ]) : null;
 
   function fill(data) {
     original = {
@@ -56,6 +65,7 @@
     form.elements.no_telepon.value = original.no_telepon;
     form.elements.alamat.value = original.alamat;
     form.elements.password.value = "";
+    if (validator) validator.clear();
   }
 
   function loadProfile() {
@@ -75,16 +85,18 @@
       alamat: form.elements.alamat.value.trim(),
       password: form.elements.password.value
     };
-    var ok = true;
-    function fail(name, text) { setFieldError(name, text); if (ok) form.elements[name].focus(); ok = false; }
-
-    if (values.username.length < 3 || values.username.length > 50) fail("username", "Username 3-50 karakter.");
-    else if (!/^[A-Za-z0-9_.]+$/.test(values.username)) fail("username", "Username hanya boleh huruf, angka, titik, atau garis bawah.");
-    if (values.nama_lengkap.length < 2 || values.nama_lengkap.length > 100) fail("nama_lengkap", "Nama lengkap 2-100 karakter.");
-    if (!/^(08|62)\d{8,13}$/.test(values.no_telepon.replace(/[\s\-().+]/g, ""))) fail("no_telepon", "Masukkan nomor WhatsApp yang valid, contoh: 081234567890.");
-    if (values.alamat.length > 500) fail("alamat", "Alamat maksimal 500 karakter.");
-    if (values.password !== "" && (values.password.length < 6 || values.password.length > 72)) fail("password", "Password baru 6-72 karakter.");
-    if (!ok) return null;
+    if (validator) {
+      if (!validator.validateAll()) return null;
+    } else {
+      var ok = true;
+      function fail(name, text) { setFieldError(name, text); if (ok) form.elements[name].focus(); ok = false; }
+      if (!SLValidate.isUsername(values.username)) fail("username", SLValidate.messages.username);
+      if (!SLValidate.isName(values.nama_lengkap, 2, 100)) fail("nama_lengkap", SLValidate.messages.nama);
+      if (!SLValidate.isCustomerPhone(values.no_telepon.replace(/[\s\-().+]/g, ""))) fail("no_telepon", SLValidate.messages.customerPhone);
+      if (SLValidate.cpLen(values.alamat) > 500) fail("alamat", SLValidate.messages.alamat);
+      if (values.password !== "" && !SLValidate.isPassword(values.password, 6, 72)) fail("password", SLValidate.messages.passwordShort);
+      if (!ok) return null;
+    }
 
     var changes = {};
     if (values.username.toLowerCase() !== original.username.toLowerCase()) changes.username = values.username;

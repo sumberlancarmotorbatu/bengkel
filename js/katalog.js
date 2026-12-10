@@ -21,18 +21,11 @@
   }
 
   function stockBadge(statusStok) {
-    var map = {
-      "Tersedia": ["stock--ready",   "Stok Tersedia"],
-      "Menipis":  ["stock--low",     "Stok Menipis"],
-      "Habis":    ["stock--empty",   "Stok Habis"],
-    };
-    var pair = map[statusStok] || map["Tersedia"];
-    return '<span class="stock ' + pair[0] + '">' + pair[1] + "</span>";
+    var pair = SLApi.stockBadge(statusStok);
+    return '<span class="stock ' + pair.cls + '">' + pair.text + "</span>";
   }
 
-  function formatRupiah(n) {
-    return "Rp " + parseInt(n, 10).toLocaleString("id-ID");
-  }
+  var formatRupiah = SLApi.money;
 
   function cardHTML(p) {
     var habis = p.status_stok === "Habis";
@@ -102,16 +95,15 @@
     });
     grid.querySelectorAll("[data-requires-login]").forEach(function (el) {
       el.addEventListener("click", function (event) {
-        var user = window.SLAuth && SLAuth.getCurrentUser();
-        if (user && (user.role === "client" || user.role === "mechanic")) return;
+        var auth = window.SLAuth;
+        var user = auth && auth.getCurrentUser();
+        if (auth && auth.canShop(user)) return;
         event.preventDefault();
         if (user) {
-          SLAuth.showNotice(user.role === "mechanic"
-            ? "Akun Montir tidak dapat memakai fitur belanja."
-            : "Akun admin tidak dapat memakai fitur belanja.");
+          auth.showNotice("Akun admin tidak dapat memakai fitur belanja.");
           return;
         }
-        window.location.href = SLAuth.loginUrl(SLAuth.currentPath());
+        if (auth) window.location.href = auth.loginUrl(auth.currentPath());
       });
     });
   }
@@ -133,13 +125,7 @@
       });
   }
 
-  function escHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+  var escHtml = SLApi.escHtml;
 
   function loadCategories() {
     if (!filters || !window.SLApi) return;
@@ -233,7 +219,7 @@
       window.location.href = auth.loginUrl(auth.currentPath());
       return;
     }
-    if (user.role !== "client" && user.role !== "mechanic") {
+    if (!auth.canShop(user)) {
       auth.showNotice("Akun admin tidak dapat memakai fitur belanja. Masuk dengan akun client.");
       return;
     }

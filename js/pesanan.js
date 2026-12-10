@@ -7,9 +7,7 @@
   var none   = document.getElementById("order-none");
   if (!card) return;
 
-  function money(n) {
-    return "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
-  }
+  var money = SLApi.money;
 
   var order = null;
   try { order = JSON.parse(sessionStorage.getItem(ORDER_KEY) || "null"); } catch (e) { order = null; }

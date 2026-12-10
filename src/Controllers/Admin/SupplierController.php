@@ -12,7 +12,7 @@ final class SupplierController
 {
     private const COLS = 'id, nama_supplier, no_telepon, alamat, aktif, dibuat_pada AS created_at';
 
-    public static function index(array $params, ?array $user): void
+    public static function index(): void
     {
         [$page, $per, $off] = Http::paging();
         $where = [];
@@ -39,7 +39,7 @@ final class SupplierController
         Http::ok($rows, Http::meta($page, $per, $total));
     }
 
-    public static function create(array $params, ?array $user): void
+    public static function create(): void
     {
         $in     = new Input(Http::body());
         $nama   = $in->str('nama_supplier', 2, 100);
@@ -54,7 +54,7 @@ final class SupplierController
         Http::ok($row, null, 201);
     }
 
-    public static function update(array $params, ?array $user): void
+    public static function update(array $params): void
     {
         $in = new Input(Http::body());
         $f  = [];
@@ -83,7 +83,7 @@ final class SupplierController
         Http::ok($row);
     }
 
-    public static function destroy(array $params, ?array $user): void
+    public static function destroy(array $params): void
     {
         $n = Db::exec('UPDATE suppliers SET aktif = false WHERE id = :id', ['id' => $params['id']]);
         if ($n === 0) {

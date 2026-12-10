@@ -16,7 +16,7 @@ final class ProductController
         stok, tertahan, tersedia, stok_minimal, status_stok, aktif,
         (SELECT p.gambar FROM products p WHERE p.id = v_stok_barang.product_id) AS gambar';
 
-    public static function index(array $params, ?array $user): void
+    public static function index(): void
     {
         [$page, $per, $off] = Http::paging();
         [$where, $args]     = ProductFilter::build(true);
@@ -30,7 +30,7 @@ final class ProductController
         Http::ok($rows, Http::meta($page, $per, $total));
     }
 
-    public static function show(array $params, ?array $user): void
+    public static function show(array $params): void
     {
         $row = Db::one(
             'SELECT v.*, p.diperbarui_pada AS updated_at, p.gambar
@@ -44,7 +44,7 @@ final class ProductController
         Http::ok($row);
     }
 
-    public static function create(array $params, ?array $user): void
+    public static function create(): void
     {
         $in    = new Input(Http::body());
         $nama  = $in->str('nama_barang', 2, 100);
@@ -115,10 +115,10 @@ final class ProductController
         if ($n === 0) {
             throw new HttpException('Barang tidak ditemukan', 404);
         }
-        self::show($params, $user);
+        self::show($params);
     }
 
-    public static function destroy(array $params, ?array $user): void
+    public static function destroy(array $params): void
     {
         $n = Db::exec('UPDATE products SET aktif = false, diperbarui_pada = now() WHERE id = :id', ['id' => $params['id']]);
         if ($n === 0) {
@@ -127,7 +127,7 @@ final class ProductController
         Http::ok(['product_id' => $params['id'], 'aktif' => false]);
     }
 
-    public static function uploadImage(array $params, ?array $user): void
+    public static function uploadImage(array $params): void
     {
         $product = Db::one('SELECT id, gambar FROM products WHERE id = :id', ['id' => $params['id']]);
         if ($product === null) {
@@ -210,7 +210,7 @@ final class ProductController
         Http::ok(['product_id' => $params['id'], 'gambar' => $filename]);
     }
 
-    public static function deleteImage(array $params, ?array $user): void
+    public static function deleteImage(array $params): void
     {
         $product = Db::one('SELECT id, gambar FROM products WHERE id = :id', ['id' => $params['id']]);
         if ($product === null) {
@@ -246,7 +246,7 @@ final class ProductController
         Http::ok(['product_id' => $params['id'], 'gambar' => null]);
     }
 
-    public static function adjust(array $params, ?array $user): void
+    public static function adjust(?array $user): void
     {
         $in    = new Input(Http::body());
         $pid   = $in->int('product_id', 1);

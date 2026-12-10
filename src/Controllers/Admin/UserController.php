@@ -12,7 +12,7 @@ final class UserController
 {
     private const ROLES = ['ADMIN', 'MECHANIC', 'CUSTOMER'];
 
-    public static function index(array $params, ?array $user): void
+    public static function index(): void
     {
         [$page, $per, $off] = Http::paging();
         $where = [];

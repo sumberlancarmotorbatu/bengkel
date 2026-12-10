@@ -17,27 +17,16 @@
 
   var stockInfo = {};
 
-  function money(n) {
-    return "Rp " + Math.round(n).toLocaleString("id-ID");
-  }
+  var money = SLApi.money;
+  var escHtml = SLApi.escHtml;
 
-  function escHtml(s) {
-    return String(s)
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-
-  var STOCK_LABEL = {
-    "Tersedia": ["stock--ready", "Stok Tersedia"],
-    "Menipis":  ["stock--low",   "Stok Menipis"],
-    "Habis":    ["stock--empty", "Stok Habis"]
-  };
+  var STOCK_LABEL = SLApi.stockBadge;
 
   function stockBadge(id) {
     var info = stockInfo[id];
     if (!info) return "";
-    var pair = STOCK_LABEL[info.status] || STOCK_LABEL.Tersedia;
-    return '<span class="stock ' + pair[0] + ' cart2-item__stock">' + pair[1] + "</span>";
+    var pair = STOCK_LABEL(info.status);
+    return '<span class="stock ' + pair.cls + ' cart2-item__stock">' + pair.text + "</span>";
   }
 
   function render() {

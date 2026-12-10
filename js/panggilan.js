@@ -13,58 +13,16 @@
     .then(function (data) { config = data; })
     .catch(function () { config = { wa_number: WA_NUMBER, format_panggilan: null }; });
 
-  function setError(input, msg) {
-    var id    = input.id + "-error";
-    var errEl = document.getElementById(id);
-    var describedBy = (input.getAttribute("aria-describedby") || "")
-      .split(/\s+/)
-      .filter(function (value) { return value && value !== id; });
-    if (!errEl) return;
-    if (msg) {
-      input.setAttribute("aria-invalid", "true");
-      describedBy.push(id);
-      input.setAttribute("aria-describedby", describedBy.join(" "));
-      errEl.textContent = msg;
-      errEl.hidden = false;
-    } else {
-      input.removeAttribute("aria-invalid");
-      if (describedBy.length) input.setAttribute("aria-describedby", describedBy.join(" "));
-      else input.removeAttribute("aria-describedby");
-      errEl.hidden = true;
-    }
-  }
-
-  function clearAllErrors() {
-    ["nama", "alamat", "kendaraan", "keluhan"].forEach(function (name) {
-      var el = form.elements[name];
-      if (el) setError(el, "");
-    });
-  }
-
-  ["nama", "alamat", "kendaraan", "keluhan"].forEach(function (name) {
-    var el = form.elements[name];
-    if (el) {
-      el.addEventListener("input", function () { setError(el, ""); });
-    }
-  });
-
-  function validate() {
-    var first = null;
-
-    function check(name, msg) {
-      var el = form.elements[name];
-      setError(el, msg);
-      if (msg && !first) first = el;
-    }
-
-    check("nama",    form.elements.nama.value.trim()    ? "" : "Nama lengkap wajib diisi.");
-    check("alamat",  form.elements.alamat.value.trim()  ? "" : "Alamat / lokasi wajib diisi.");
-    check("kendaraan", form.elements.kendaraan.value.trim() ? "" : "Kendaraan wajib diisi.");
-    check("keluhan", form.elements.keluhan.value.trim() ? "" : "Keluhan wajib diisi.");
-
-    if (first) first.focus();
-    return !first;
-  }
+  var validator = window.SLValidate ? SLValidate.attach(form, [
+    { name: "nama", required: true, requiredMessage: "Nama lengkap wajib diisi.",
+      validate: function (v) { return SLValidate.isName(v.trim(), 2, 100) ? "" : "Nama lengkap harus 2-100 karakter."; } },
+    { name: "alamat", required: true, requiredMessage: "Alamat / lokasi wajib diisi.",
+      validate: function (v) { return SLValidate.cpLen(v.trim()) > 500 ? "Alamat maksimal 500 karakter." : ""; } },
+    { name: "kendaraan", required: true, requiredMessage: "Kendaraan wajib diisi.",
+      validate: function (v) { return SLValidate.cpLen(v.trim()) > 100 ? "Kendaraan maksimal 100 karakter." : ""; } },
+    { name: "keluhan", required: true, requiredMessage: "Keluhan wajib diisi.",
+      validate: function (v) { return SLValidate.cpLen(v.trim()) > 1000 ? "Keluhan maksimal 1000 karakter." : ""; } }
+  ]) : null;
 
   function buildMessage() {
     var nama    = form.elements.nama.value.trim();
@@ -88,8 +46,7 @@
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
-    clearAllErrors();
-    if (!validate()) return;
+    if (validator && !validator.validateAll()) return;
 
     var number  = (config && config.wa_number) ? config.wa_number : "6285804600649";
     var message = buildMessage();

@@ -1,16 +1,11 @@
 (function () {
   "use strict";
 
-  function money(n) {
-    var v = Math.round(Number(n) || 0);
-    return "Rp " + v.toLocaleString("id-ID");
-  }
-
-  function escHtml(s) {
-    return String(s || "")
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
+  var money = SLApi.money;
+  var escHtml = SLApi.escHtml;
+  var badgeClass = SLApi.statusBadgeClass;
+  var statusLabel = SLApi.statusLabel;
+  var tipeLabel = SLApi.typeLabel;
 
   function setText(sel, val) {
     var el = document.querySelector(sel);
@@ -22,31 +17,6 @@
     setText('[data-stat="orders"]',       String(s.pesanan_menahan_stok));
     setText('[data-stat="stock-alert"]',  String(s.barang_perlu_perhatian));
     setText('[data-stat="customers"]',    String(s.pelanggan_terdaftar));
-  }
-
-  function badgeClass(status) {
-    var map = {
-      PENDING:   "badge--pending",
-      COMPLETED: "badge--done",
-      CANCELLED: "badge--off",
-      EXPIRED:   "badge--off"
-    };
-    return "badge " + (map[status] || "badge--pending");
-  }
-
-  function statusLabel(status) {
-    var map = {
-      PENDING:   "Pending",
-      COMPLETED: "Selesai",
-      CANCELLED: "Dibatalkan",
-      EXPIRED:   "Kedaluwarsa"
-    };
-    return map[status] || status;
-  }
-
-  function tipeLabel(tipe) {
-    var map = { OUT: "Penjualan", IN: "Pembelian", ADJ_IN: "Koreksi +", ADJ_OUT: "Koreksi -" };
-    return map[tipe] || tipe;
   }
 
   function fillRecent(rows) {

@@ -9,11 +9,12 @@ use App\Http;
 use App\HttpException;
 use App\Input;
 use App\RateLimiter;
+use App\Wa;
 
 final class AuthController
 {
 
-    public static function usernameAvailability(array $params, ?array $user): void
+    public static function usernameAvailability(array $params): void
     {
         $username = Http::query('username');
         if (mb_strlen($username) < 3 || mb_strlen($username) > 50
@@ -30,7 +31,7 @@ final class AuthController
         Http::ok(['available' => !$exists]);
     }
 
-    public static function register(array $params, ?array $user): void
+    public static function register(array $params): void
     {
         $in       = new Input(Http::body());
         $username = $in->str('username', 3, 50, true, '/^[A-Za-z0-9_.]+$/');
@@ -44,7 +45,7 @@ final class AuthController
         }
         $nama     = $in->str('nama_lengkap', 2, 100);
         $telp     = $in->str('no_telepon', 10, 15, true, '/^\d+$/');
-        if ($telp !== null && !preg_match('/^(08|62)\d{8,13}$/', $telp)) {
+        if ($telp !== null && !preg_match(Wa::PHONE_PATTERN, $telp)) {
             $in->error('no_telepon', 'Masukkan nomor WhatsApp yang valid, contoh: 081234567890.');
         }
         $alamat   = $in->str('alamat', 1, 500, false);
@@ -68,7 +69,7 @@ final class AuthController
         Http::ok($row, null, 201);
     }
 
-    public static function login(array $params, ?array $user): void
+    public static function login(array $params): void
     {
         $in       = new Input(Http::body());
         $username = strtolower((string) $in->str('username', 1, 50));
@@ -103,7 +104,7 @@ final class AuthController
         Http::ok($row);
     }
 
-    public static function logout(array $params, ?array $user): void
+    public static function logout(): void
     {
         Auth::logout();
         Http::ok(['logged_out' => true]);

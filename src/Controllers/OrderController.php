@@ -14,7 +14,7 @@ use App\Wa;
 final class OrderController
 {
 
-    public static function create(array $params, ?array $user): void
+    public static function create(?array $user): void
     {
         $in    = new Input(Http::body());
         $items = Input::items($in->raw('items'), false);
@@ -38,7 +38,7 @@ final class OrderController
         Http::ok($order, null, 201);
     }
 
-    public static function index(array $params, ?array $user): void
+    public static function index(?array $user): void
     {
         Transactions::refreshExpired();
         [$page, $per, $off] = Http::paging();

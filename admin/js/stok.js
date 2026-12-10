@@ -4,12 +4,8 @@
   if (!window.SLApi)       { console.error("[stok.js] SLApi belum dimuat"); return; }
   if (!window.SLDataTable) { console.error("[stok.js] datatable.js belum dimuat"); return; }
 
-  function money(n) { return "Rp " + parseInt(n, 10).toLocaleString("id-ID"); }
-  function esc(s) {
-    return String(s || "")
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
+  var money = SLApi.money;
+  var esc = SLApi.escHtml;
 
   var dt = new SLDataTable({
     tableId:    "stok-table",

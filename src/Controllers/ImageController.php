@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Db;
-use App\Http;
 use App\HttpException;
 
 final class ImageController

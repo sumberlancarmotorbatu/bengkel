@@ -94,6 +94,44 @@
     return "Rp " + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
 
+  function escHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  var STATUS_CLASS = { PENDING: "badge--pending", COMPLETED: "badge--done", CANCELLED: "badge--off", EXPIRED: "badge--off" };
+  var STATUS_TEXT  = { PENDING: "Pending", COMPLETED: "Selesai", CANCELLED: "Dibatalkan", EXPIRED: "Kedaluwarsa" };
+  var TYPE_TEXT    = { OUT: "Penjualan", IN: "Pembelian", ADJ_IN: "Koreksi +", ADJ_OUT: "Koreksi -" };
+  var STOCK_BADGE  = {
+    "Tersedia": ["stock--ready", "Stok Tersedia"],
+    "Menipis":  ["stock--low",   "Stok Menipis"],
+    "Habis":    ["stock--empty", "Stok Habis"]
+  };
+
+  function statusBadgeClass(status) {
+    return "badge " + (STATUS_CLASS[status] || "badge--pending");
+  }
+
+  function statusLabel(status) {
+    return STATUS_TEXT[status] || status;
+  }
+
+  function typeLabel(type) {
+    return TYPE_TEXT[type] || type;
+  }
+
+  function stockBadge(statusStok) {
+    var pair = STOCK_BADGE[statusStok] || STOCK_BADGE["Tersedia"];
+    return { cls: pair[0], text: pair[1] };
+  }
+
+  function shortDate(ts) {
+    return ts ? new Date(ts).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) : "-";
+  }
+
   function debounce(fn, ms) {
     var timer = null;
     return function () {
@@ -136,6 +174,12 @@
     },
     onUnauthorized: function (fn) { unauthorizedHandlers.push(fn); },
     money: money,
+    escHtml: escHtml,
+    statusBadgeClass: statusBadgeClass,
+    statusLabel: statusLabel,
+    typeLabel: typeLabel,
+    stockBadge: stockBadge,
+    shortDate: shortDate,
     debounce: debounce,
     notifyStockChanged: notifyStockChanged,
     onStockChanged: onStockChanged,

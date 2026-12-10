@@ -45,18 +45,28 @@
     }
   }
 
+  var validator = window.SLValidate ? SLValidate.attach(form, [
+    { name: "pelanggan", required: true, requiredMessage: "Nama pelanggan wajib diisi.",
+      validate: function (v) { return SLValidate.isName(v.trim(), 2, 100) ? "" : "Nama pelanggan harus 2-100 karakter."; } },
+    { name: "kendaraan", required: true, requiredMessage: "Kendaraan wajib diisi.",
+      validate: function (v) { return SLValidate.cpLen(v.trim()) > 100 ? "Kendaraan maksimal 100 karakter." : ""; } },
+    { name: "catatan", describedby: "catatan-hint",
+      validate: function (v) {
+        if (statusField.value === "Belum selesai" && !v.trim()) {
+          return "Catatan alasan servis belum selesai wajib diisi.";
+        }
+        return SLValidate.cpLen(v.trim()) > 1000 ? "Catatan maksimal 1000 karakter." : "";
+      } }
+  ]) : null;
+
   function updateNoteRequirement() {
     var needsNote = statusField.value === "Belum selesai";
     noteField.required = needsNote;
     noteLabel.textContent = needsNote ? "Catatan (wajib)" : "Catatan (opsional)";
-    if (!needsNote || noteField.value.trim()) setError("catatan", "");
+    if (validator) validator.validateField("catatan", false);
+    else if (!needsNote || noteField.value.trim()) setError("catatan", "");
   }
 
-  ["pelanggan", "kendaraan", "catatan"].forEach(function (name) {
-    form.elements[name].addEventListener("input", function () {
-      setError(name, "");
-    });
-  });
   statusField.addEventListener("change", updateNoteRequirement);
   updateNoteRequirement();
 
@@ -67,21 +77,20 @@
     var kendaraan = form.elements.kendaraan.value.trim();
     var catatan = noteField.value.trim();
     var status = statusField.value;
-    var firstInvalid = null;
 
-    function check(name, value, message) {
-      setError(name, value ? "" : message);
-      if (!value && !firstInvalid) firstInvalid = form.elements[name];
-    }
-
-    check("pelanggan", pelanggan, "Nama pelanggan wajib diisi.");
-    check("kendaraan", kendaraan, "Kendaraan wajib diisi.");
-    if (status === "Belum selesai") check("catatan", catatan, "Catatan alasan servis belum selesai wajib diisi.");
-    else setError("catatan", "");
-
-    if (firstInvalid) {
-      firstInvalid.focus();
-      return;
+    if (validator) {
+      if (!validator.validateAll()) return;
+    } else {
+      var firstInvalid = null;
+      function check(name, value, message) {
+        setError(name, value ? "" : message);
+        if (!value && !firstInvalid) firstInvalid = form.elements[name];
+      }
+      check("pelanggan", pelanggan, "Nama pelanggan wajib diisi.");
+      check("kendaraan", kendaraan, "Kendaraan wajib diisi.");
+      if (status === "Belum selesai") check("catatan", catatan, "Catatan alasan servis belum selesai wajib diisi.");
+      else setError("catatan", "");
+      if (firstInvalid) { firstInvalid.focus(); return; }
     }
     if (!waNumber) return;
 

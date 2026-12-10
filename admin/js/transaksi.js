@@ -4,13 +4,13 @@
   if (!window.SLApi)       { console.error("[transaksi.js] SLApi belum dimuat"); return; }
   if (!window.SLDataTable) { console.error("[transaksi.js] datatable.js belum dimuat"); return; }
 
-  function money(n) { return "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID"); }
-  function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-  function fmt(ts) { return ts ? new Date(ts).toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"}) : "-"; }
-  function badgeClass(s) { return "badge "+({PENDING:"badge--pending",COMPLETED:"badge--done",CANCELLED:"badge--off",EXPIRED:"badge--off"}[s]||"badge--pending"); }
+  var money = SLApi.money;
+  var esc = SLApi.escHtml;
+  var fmt = SLApi.shortDate;
+  var badgeClass = SLApi.statusBadgeClass;
   function tipeBadge(t) { return "badge "+({OUT:"badge--process",IN:"badge--shipped",ADJ_IN:"badge--done",ADJ_OUT:"badge--off"}[t]||"badge--pending"); }
-  function tipeLabel(t) { return {OUT:"Penjualan",IN:"Pembelian",ADJ_IN:"Koreksi +",ADJ_OUT:"Koreksi -"}[t]||t; }
-  function statusLabel(s) { return {PENDING:"Pending",COMPLETED:"Selesai",CANCELLED:"Dibatalkan",EXPIRED:"Kedaluwarsa"}[s]||s; }
+  var tipeLabel = SLApi.typeLabel;
+  var statusLabel = SLApi.statusLabel;
 
   function fetchAllProducts(page, products) {
     return SLApi.get("/api/admin/products", { page: page, per_page: 50, aktif: "all" })

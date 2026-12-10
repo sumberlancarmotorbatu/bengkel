@@ -32,7 +32,16 @@ final class Router
                 }
             }
             $user = $roles === null ? null : Auth::guard($roles);
-            $handler($params, $user);
+
+            $args = [];
+            foreach ((new \ReflectionMethod($handler[0], $handler[1]))->getParameters() as $p) {
+                $args[] = match ($p->getName()) {
+                    'params' => $params,
+                    'user'   => $user,
+                    default  => null,
+                };
+            }
+            $handler(...$args);
             return;
         }
         if ($allowed) {

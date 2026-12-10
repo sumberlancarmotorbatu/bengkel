@@ -41,13 +41,21 @@
       showMessage("Silakan masuk untuk melanjutkan.", "info");
     }
 
+    var loginValidator = window.SLValidate ? SLValidate.attach(loginForm, [
+      { name: "username", required: true, requiredMessage: "Username wajib diisi.",
+        validate: function (v) { return SLValidate.isUsername(v.trim()) ? "" : SLValidate.messages.username; } },
+      { name: "password", required: true, requiredMessage: "Password wajib diisi." }
+    ]) : null;
+
     loginForm.addEventListener("submit", function (event) {
       event.preventDefault();
       var usernameEl = loginForm.elements.username;
       var passwordEl = loginForm.elements.password;
       var submitBtn  = loginForm.querySelector("[type=submit]");
 
-      if (usernameEl.value.trim() === "" || passwordEl.value === "") {
+      if (loginValidator) {
+        if (!loginValidator.validateAll()) return;
+      } else if (usernameEl.value.trim() === "" || passwordEl.value === "") {
         showMessage("Username dan password wajib diisi.", "error");
         (usernameEl.value.trim() === "" ? usernameEl : passwordEl).focus();
         return;

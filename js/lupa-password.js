@@ -19,14 +19,28 @@
     msg.hidden = false;
   }
 
+  var validator = window.SLValidate ? SLValidate.attach(form, [
+    { name: "username", required: true,
+      validate: function (v) { return SLValidate.isUsername(v.trim()) ? "" : SLValidate.messages.username; } },
+    { name: "nama_lengkap", required: true,
+      validate: function (v) { return SLValidate.isName(v.trim(), 2, 100) ? "" : "Nama lengkap harus 2-100 karakter."; } }
+  ]) : null;
+
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     msg.hidden = true;
 
+    if (validator) {
+      if (!validator.validateAll()) return;
+    } else {
+      var username = form.elements.username.value.trim();
+      var nama = form.elements.nama_lengkap.value.trim();
+      if (username.length < 3) { showError("Username minimal 3 karakter."); form.elements.username.focus(); return; }
+      if (nama.length < 2) { showError("Nama lengkap wajib diisi."); form.elements.nama_lengkap.focus(); return; }
+    }
+
     var username = form.elements.username.value.trim();
     var nama = form.elements.nama_lengkap.value.trim();
-    if (username.length < 3) { showError("Username minimal 3 karakter."); form.elements.username.focus(); return; }
-    if (nama.length < 2) { showError("Nama lengkap wajib diisi."); form.elements.nama_lengkap.focus(); return; }
 
     var template = (config && config.format_lupa_password) || DEFAULT_TEMPLATE;
     var text = template

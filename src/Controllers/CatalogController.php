@@ -11,7 +11,7 @@ use App\ProductFilter;
 final class CatalogController
 {
 
-    public static function health(array $params, ?array $user): void
+    public static function health(): void
     {
         $ok = true;
         try {
@@ -22,7 +22,7 @@ final class CatalogController
         Http::ok(['status' => $ok ? 'ok' : 'db_error'], null, $ok ? 200 : 503);
     }
 
-    public static function products(array $params, ?array $user): void
+    public static function products(): void
     {
         [$page, $per, $off] = Http::paging();
         [$where, $args]     = ProductFilter::build(false);
@@ -40,7 +40,7 @@ final class CatalogController
         Http::ok($rows, Http::meta($page, $per, $total));
     }
 
-    public static function product(array $params, ?array $user): void
+    public static function product(array $params): void
     {
         $row = Db::one(
             'SELECT product_id, kode_barang, nama_barang, jenis_barang, merk, harga_jual, tersedia, status_stok,
@@ -55,7 +55,7 @@ final class CatalogController
         Http::ok($row);
     }
 
-    public static function categories(array $params, ?array $user): void
+    public static function categories(): void
     {
         Http::ok(Db::all(
             'SELECT jenis_barang AS jenis, COUNT(*) AS jumlah

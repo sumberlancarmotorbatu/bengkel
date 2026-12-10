@@ -45,22 +45,8 @@ function load_config(string $file, array $defaults): array
 }
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-$host = $_SERVER['HTTP_HOST'] ?? '';
-$scheme = App\Http::isHttps() ? 'https://' : 'http://';
-$sameOrigin = $host !== '' && $origin !== '' && hash_equals($scheme . $host, $origin);
-$allowedOrigins = App\Config::get('app.allowed_origins', []);
-$originAllowed = $sameOrigin || (
-    $origin !== '' && is_array($allowedOrigins) && in_array($origin, $allowedOrigins, true)
-);
 
-header('Vary: Origin');
-
-if ($originAllowed) {
-    header('Access-Control-Allow-Origin: ' . $origin);
-    header('Access-Control-Allow-Credentials: true');
-    header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type');
-}
+$originAllowed = App\Http::cors('GET, POST, OPTIONS', 'Content-Type', true);
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -116,7 +102,7 @@ if ($method === 'POST') {
     }
 
     $num = preg_replace('/[\s\-().+]/', '', $config['wa_number']);
-    if (!preg_match('/^(08|62)\d{8,13}$/', $num)) {
+    if (!preg_match(App\Wa::PHONE_PATTERN, $num)) {
         json_err('Nomor WhatsApp tidak valid. Gunakan format 08xxx atau 62xxx.');
     }
     $config['wa_number'] = $num;

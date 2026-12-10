@@ -8,19 +8,6 @@
     footer: "partials/footer.html"
   };
 
-  function verifyAdminSession() {
-    function kick() {
-      Auth.logout();
-      window.location.replace(Auth.loginUrl(Auth.currentPath()));
-    }
-    SLApi.get("/api/auth/me").then(function (res) {
-      var u = res && (res.data || res);
-      if (!u || u.role === "CUSTOMER") kick();
-    }).catch(function (err) {
-      if (err && err.status === 401) kick();
-    });
-  }
-
   function checkAccess() {
     var required = document.body.getAttribute("data-auth");
     if (!required) return true;
@@ -50,7 +37,7 @@
     var user = Auth.getCurrentUser();
     setHidden("[data-auth-login]", !!user);
     setHidden("[data-profile]", !user);
-    setHidden("[data-shopper-only]", !!user && user.role !== "client" && user.role !== "mechanic");
+    setHidden("[data-shopper-only]", !!user && !Auth.canShop(user));
     setHidden("[data-mechanic-only]", !user || user.role !== "mechanic");
 
     var isAdmin = !!user && user.role === "admin";
@@ -152,13 +139,11 @@
     document.querySelectorAll("[data-requires-login]").forEach(function (link) {
       link.addEventListener("click", function (event) {
         var user = Auth.getCurrentUser();
-        if (user && (user.role === "client" || user.role === "mechanic")) return;
+        if (Auth.canShop(user)) return;
         event.preventDefault();
 
         if (user) {
-          Auth.showNotice(user.role === "mechanic"
-            ? "Akun Montir tidak dapat memakai fitur belanja."
-            : "Akun admin tidak dapat memakai fitur belanja. Masuk dengan akun client.");
+          Auth.showNotice("Akun admin tidak dapat memakai fitur belanja. Masuk dengan akun client.");
           return;
         }
         var href = link.getAttribute("href") || "";

@@ -25,11 +25,7 @@
     activate:   { icon: "power",  tone: "ok",     tip: "Aktifkan kembali" }
   };
 
-  function esc(value) {
-    return String(value == null ? "" : value)
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
+  var esc = SLApi.escHtml;
 
   function button(type, opts) {
     var def = TYPES[type] || TYPES.detail;

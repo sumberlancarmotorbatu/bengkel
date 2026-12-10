@@ -16,7 +16,7 @@ final class TransactionController
     private const TIPE = ['IN', 'OUT', 'ADJ_IN', 'ADJ_OUT'];
     private const STATUS = ['PENDING', 'COMPLETED', 'CANCELLED', 'EXPIRED'];
 
-    public static function index(array $params, ?array $user): void
+    public static function index(): void
     {
         Transactions::refreshExpired();
         [$page, $per, $off] = Http::paging();
@@ -67,7 +67,7 @@ final class TransactionController
         Http::ok($rows, Http::meta($page, $per, $total));
     }
 
-    public static function show(array $params, ?array $user): void
+    public static function show(array $params): void
     {
         Transactions::refreshExpired();
         $t = Transactions::find($params['id']);
@@ -77,7 +77,7 @@ final class TransactionController
         Http::ok($t);
     }
 
-    public static function createSale(array $params, ?array $user): void
+    public static function createSale(?array $user): void
     {
         $in   = new Input(Http::body());
         $cust = $in->int('customer_id', 1, 2000000000, false);
@@ -104,7 +104,7 @@ final class TransactionController
         Http::ok($transaction, null, 201);
     }
 
-    public static function createPurchase(array $params, ?array $user): void
+    public static function createPurchase(?array $user): void
     {
         $in  = new Input(Http::body());
         $sup = $in->int('supplier_id', 1);
@@ -179,7 +179,7 @@ final class TransactionController
         Http::ok(Transactions::find($params['id']));
     }
 
-    public static function whatsapp(array $params, ?array $user): void
+    public static function whatsapp(array $params): void
     {
         $t = Transactions::find($params['id']);
         if ($t === null) {

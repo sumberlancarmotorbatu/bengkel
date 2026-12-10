@@ -5,6 +5,8 @@ namespace App;
 
 final class Wa
 {
+    public const PHONE_PATTERN = '/^(08|62)\d{8,13}$/';
+
     public static function orderText(array $t): string
     {
         $lines = ['Halo, berikut pesanan Anda di Sumber Lancar:'];

@@ -66,7 +66,6 @@ kayang/
 │   │   └── footer.html
 │   ├── index.html
 │   ├── stok.html
-│   ├── stok-form.html
 │   ├── transaksi.html
 │   ├── supplier.html
 │   ├── akun.html

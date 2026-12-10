@@ -15,7 +15,7 @@
   function currentUser() {
     var auth = global.SLAuth;
     var user = auth && auth.getCurrentUser ? auth.getCurrentUser() : null;
-    return user && (user.role === "client" || user.role === "mechanic") ? user : null;
+    return auth && auth.canShop(user) ? user : null;
   }
 
   function hydrateBackendIdentity(user) {
