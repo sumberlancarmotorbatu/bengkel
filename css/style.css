@@ -350,8 +350,20 @@ main {
   box-shadow: 0 0 0 17.429px rgba(247, 100, 0, 0.02);
 }
 
-.btn-hero--primary:hover {
+.btn-hero--primary:hover, .btn-hero--secondary:hover {
   filter: brightness(1.1);
+}
+
+.btn-hero--secondary {
+  width: 369px;
+  justify-content: center;
+  color: var(--color-white);
+  background: var(--color-primary);
+  box-shadow: 0 0 0 17.429px rgba(247, 100, 0, 0.02);
+}
+
+.btn-hero--secondary img {
+  filter: brightness(0) invert(1);
 }
 
 .btn-hero--ghost {
