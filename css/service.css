@@ -165,3 +165,8 @@
   cursor: wait;
 }
 
+.call__wrench--service .call__wrench-tilt img {
+  filter: grayscale(1) brightness(2.25) !important;
+  mix-blend-mode: screen !important;
+}
+
