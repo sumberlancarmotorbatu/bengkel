@@ -1,0 +1,13 @@
+@media (max-width: 1024px) {
+  .header-divider { display: none; }
+  .header-auth { width: 100%; flex-wrap: wrap; }
+  .profile { flex: 1 1 100%; }
+  .profile-panel {
+    position: static;
+    width: 100%;
+    max-width: none;
+    margin-top: 8px;
+    border-radius: 8px;
+    box-shadow: none;
+  }
+}

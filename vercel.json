@@ -7,7 +7,8 @@
   "functions": {
     "api/*.php": {
       "runtime": "vercel-php@0.7.3",
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "{src/**,config.php}"
     }
   },
   "routes": [

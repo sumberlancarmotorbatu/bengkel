@@ -1,0 +1,40 @@
+
+.info-list__item strong { font-weight: 700; }
+
+.admin-tag {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  padding: 1px 5px;
+  font: 800 9px/12px var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #ffffff;
+  background: #e5262b;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--color-dark), 0 2px 5px rgba(0, 0, 0, 0.45);
+  transform: translateX(-50%) rotate(-8deg);
+  pointer-events: none;
+}
+
+.auth-forgot {
+  display: block;
+  margin: 8px 0 16px;
+  text-align: right;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-primary, #f97316);
+  text-decoration: none;
+}
+
+.auth-forgot:hover {
+  text-decoration: underline;
+}
+
+.auth-hint {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-text-secondary);
+}
