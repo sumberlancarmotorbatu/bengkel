@@ -95,6 +95,8 @@
 }
 
 .btn-hero--primary[data-mechanic-only] img {
+  width: 28px;
+  height: 28px;
   filter: brightness(0) invert(1);
 }
 
