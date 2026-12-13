@@ -94,6 +94,10 @@
   height: 20px;
 }
 
+.btn-hero--primary[data-mechanic-only] img {
+  filter: brightness(0) invert(1);
+}
+
 .btn-hero--primary {
   width: 369px;
   padding-left: 24px;
