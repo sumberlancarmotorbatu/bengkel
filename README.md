@@ -306,7 +306,7 @@ runtime komunitas [`vercel-php`](https://github.com/vercel-community/php) (PHP 8
 - Batas body request Vercel 4,5 MB (gambar maksimal 2 MB, aman) dan fungsi dibatasi 30 detik.
 - Cold start PHP pertama bisa terasa lambat; koneksi database dibuka per permintaan.
 - Jika Neon menolak koneksi dengan pesan *endpoint ID is not specified*, isi `DB_OPTIONS=endpoint=ep-xxxx`.
-- Runtime dipatok ke `vercel-php@0.7.3`; `includeFiles` memastikan `src/` dan `config.php` ikut terbundel ke fungsi.
+- Versi runtime di `vercel.json` (`vercel-php@0.7.3`) sebaiknya dicek ke rilis terbaru sebelum produksi.
 
 ---
 

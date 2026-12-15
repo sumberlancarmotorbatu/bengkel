@@ -1,12 +1,5 @@
-/* CSS entry point: keep imports in this order to preserve the original cascade. */
 @import url("base.css");
-@import url("dashboard.css");
 @import url("data-forms.css");
-@import url("transactions.css");
-@import url("account.css");
-@import url("whatsapp.css");
-@import url("dashboard-widgets.css");
-@import url("utilities.css");
-@import url("navigation-profile.css");
-@import url("responsive-layout.css");
-@import url("modals.css");
+@import url("transactions-users.css");
+@import url("whatsapp-dashboard.css");
+@import url("actions-modal.css");

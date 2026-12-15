@@ -1,13 +1,6 @@
-/* CSS entry point: keep imports in this order to preserve the original cascade. */
-@import url("base.css");
-@import url("home.css");
-@import url("catalog.css");
-@import url("service.css");
-@import url("auth.css");
-@import url("shared-ui.css");
-@import url("responsive-layout.css");
-@import url("cart.css");
-@import url("orders.css");
-@import url("product.css");
-@import url("responsive-pages.css");
-@import url("utilities.css");
+@import url("style-foundation.css");
+@import url("style-home-catalog.css");
+@import url("style-cart-service.css");
+@import url("style-auth-account.css");
+@import url("style-components.css");
+@import url("style-product.css");
